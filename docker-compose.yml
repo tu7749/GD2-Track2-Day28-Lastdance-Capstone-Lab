@@ -92,6 +92,14 @@ services:
   postgres:
     <<: *base
     image: pgvector/pgvector:pg16
+    # Docker Desktop có thể trình bày file bind mount như executable nhưng chặn exec.
+    entrypoint:
+      - /bin/bash
+      - -ec
+      - |
+        install -m 0644 /day28-init/01-init.sh /docker-entrypoint-initdb.d/01-init.sh
+        exec docker-entrypoint.sh "$$@"
+      - --
     command: ["postgres", "-c", "wal_level=logical", "-c", "max_wal_senders=10", "-c", "max_replication_slots=10",
               "-c", "max_connections=300", "-c", "shared_buffers=256MB"]
     environment:
@@ -106,11 +114,11 @@ services:
       AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD}
     volumes:
       - pg-data:/var/lib/postgresql/data
-      - ./infra/postgres:/docker-entrypoint-initdb.d:ro
+      - ./infra/postgres:/day28-init:ro
     networks: [core-net, agents-net, obs-net]
     mem_limit: 1g
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d capstone"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d capstone"]
       interval: 5s
       timeout: 5s
       retries: 30

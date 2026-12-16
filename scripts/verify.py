@@ -1,6 +1,7 @@
 """make verify: tự kiểm từng chặng CP1..CP6 trên hệ đang chạy, ghi đầu ra thật vào evidence/cpN-*.txt.
 
 Dùng: python scripts/verify.py [cp1 cp2 cp3 cp4 cp6 alerts]   (mặc định: cp1 cp2 cp3 cp4 cp6)
+VERIFY_EVIDENCE_DIR đặt thư mục đầu ra riêng khi chạy lại.
 Chỉ dùng thư viện chuẩn. Không in bí mật (khóa được che).
 """
 from __future__ import annotations
@@ -19,6 +20,7 @@ import urllib.error
 import urllib.request
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+EVIDENCE_DIR = os.environ.get("VERIFY_EVIDENCE_DIR", os.path.join(ROOT, "evidence"))
 sys.path.insert(0, os.path.join(ROOT, "tests", "acceptance"))
 import run as R  # noqa: E402  (http, compose, sql, ENV)
 
@@ -47,8 +49,8 @@ class Out:
         return ok
 
     def save(self):
-        os.makedirs(os.path.join(ROOT, "evidence"), exist_ok=True)
-        with open(os.path.join(ROOT, "evidence", f"{self.name}.txt"), "w", encoding="utf-8") as f:
+        os.makedirs(EVIDENCE_DIR, exist_ok=True)
+        with open(os.path.join(EVIDENCE_DIR, f"{self.name}.txt"), "w", encoding="utf-8") as f:
             f.write("\n".join(self.lines) + f"\n\nKẾT QUẢ: {'ĐẠT' if not self.fails else f'{self.fails} mục rớt'}\n")
         return self.fails
 

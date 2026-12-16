@@ -5,7 +5,11 @@ cd "$(dirname "$0")/.."
 source scripts/lib.sh
 
 bash scripts/init-env.sh
-[ -f models/paraphrase-multilingual-MiniLM-L12-v2/config.json ] || { echo "Chưa có mô hình embedding: chạy 'make models' trước" >&2; exit 1; }
+model_dir=models/paraphrase-multilingual-MiniLM-L12-v2
+if [ ! -s "$model_dir/config.json" ] || [ ! -s "$model_dir/model.safetensors" ] || [ ! -s "$model_dir/tokenizer.json" ]; then
+  log "tải mô hình embedding"
+  dc --profile tools run --rm model-fetch
+fi
 mkdir -p .work/secrets && umask 077
 envval QDRANT_API_KEY | tr -d '\n' > .work/secrets/qdrant_api_key
 chmod 644 .work/secrets/qdrant_api_key   # prometheus (user nobody) cần đọc; thư mục .work bị gitignore
@@ -37,22 +41,31 @@ wait_http "qdrant (HTTP có api-key)" "http://127.0.0.1:28107/collections" -H "a
 log "chờ Gold được công bố lần đầu và tài liệu được index"
 PT=$(envval PIPELINE_TOKEN)
 for i in $(seq 1 60); do
-  if curl -fsS -H "Authorization: Bearer $PT" http://127.0.0.1:28116/publication >/dev/null 2>&1; then ok=1; break; fi
+  if publication=$(curl -fsS -H "Authorization: Bearer $PT" http://127.0.0.1:28116/publication 2>/dev/null); then break; fi
   # không đợi lịch: kích hoạt DAG ngay (idempotent)
   [ $((i % 6)) = 1 ] && trigger_dag day28_cdc_pipeline
   sleep 10
 done
-[ "${ok:-}" = 1 ] && log "Gold: $(curl -fsS -H "Authorization: Bearer $PT" http://127.0.0.1:28116/publication | head -c 200)" \
-  || echo "CẢNH BÁO: chưa thấy Gold publish (xem Airflow http://127.0.0.1:28102)"
-docs=$(curl -fsS -H "api-key: $(envval QDRANT_API_KEY)" http://127.0.0.1:28107/collections/docs 2>/dev/null | grep -o '"points_count":[0-9]*' || true)
-if [ -z "$docs" ] || [ "$docs" = '"points_count":0' ]; then
+if [ -z "$publication" ]; then
+  echo "Chưa thấy Gold publish (xem Airflow http://127.0.0.1:28102)" >&2
+  exit 1
+fi
+log "Gold: ${publication:0:200}"
+docs_count() {
+  curl -fsS -H "api-key: $(envval QDRANT_API_KEY)" http://127.0.0.1:28107/collections/docs 2>/dev/null |
+    grep -Eo '"points_count"[[:space:]]*:[[:space:]]*[1-9][0-9]*'
+}
+if ! docs=$(docs_count); then
   trigger_dag day28_docs_pipeline
   for i in $(seq 1 30); do
-    docs=$(curl -fsS -H "api-key: $(envval QDRANT_API_KEY)" http://127.0.0.1:28107/collections/docs 2>/dev/null | grep -o '"points_count":[0-9]*' || true)
-    [ -n "$docs" ] && [ "$docs" != '"points_count":0' ] && break
+    if docs=$(docs_count); then break; fi
     sleep 10
   done
 fi
-log "Qdrant docs: ${docs:-chưa có}"
+if [ -z "$docs" ]; then
+  echo "Qdrant chưa có tài liệu (xem DAG day28_docs_pipeline trong Airflow)" >&2
+  exit 1
+fi
+log "Qdrant docs: $docs"
 bash scripts/status.sh
 log "XONG. agent-api http://127.0.0.1:28101  airflow :28102  grafana :28105  prometheus :28106  langfuse :28109"

@@ -1,7 +1,8 @@
 # Báo cáo Capstone Day 28 — Trợ lý dữ liệu nội bộ
 
-Thành viên: Nguyễn Đăng Doanh (2A202603597) — làm một mình. Có sử dụng trợ lý AI, khai báo ở **mục 12**.
-Mọi số liệu dưới đây lấy từ lần chạy thật trên máy mô tả ở mục 2; đầu ra gốc nằm trong `evidence/`.
+Người hoàn thiện bàn giao **Đoàn Văn Tú (2A202603595)**.
+
+Các số đo ở mục 2–9 thuộc lần chạy của Nguyễn Đăng Doanh (2A202603597), tác giả bản triển khai trong commit `2f7d4a8`. Đầu ra gốc nằm trong `evidence/`. Kết quả rà soát trên máy của Tú nằm ở mục 10. Mục 11–12 ghi nguồn đóng góp và việc sử dụng AI.
 
 > **Trạng thái tại thời điểm viết:** toàn bộ phần dữ liệu, gateway, MCP, phân quyền, sandbox, quan sát đã chạy và kiểm chứng.
 > Phần cần gọi LLM thật (agent `/chat`, A2A tổng hợp câu trả lời, `make test` 10 case, trace `agent-chat`) **chưa kiểm chứng được**
@@ -28,7 +29,6 @@ Khác biệt so với đặc tả và lý do:
 - **Khóa idempotency khi agent tạo yêu cầu** = `"hitl-" + sha256(sub|account|amount)[:40]` (không gồm `reason`) để LLM diễn đạt lý do khác nhau khi người dùng gửi lại vẫn ra cùng một yêu cầu.
 - **Công cụ `create_credit_request` chỉ được đưa cho LLM** khi tin nhắn người dùng có mã khách `C-…` và ý định ghi (regex) hoặc khi đang resume — lớp phòng thủ prompt injection thêm vào ngoài đặc tả.
 - **Sandbox chạy `runc` cứng hóa**, không phải gVisor (Docker Desktop trên Windows/WSL2 không có `runsc`); mã tự chọn `runsc` nếu có.
-- Không gặp lại: nhóm 1 người nên không có PR/review chéo.
 
 ## 2. Môi trường chạy thật
 
@@ -112,7 +112,7 @@ cuối mỗi lần kiểm thêm: Langfuse có trace theo `sessionId`, log contai
 - **Lineage**: sự kiện OpenLineage START/COMPLETE/FAIL cho từng bước, có `outputStatistics.rowCount` (vd gold COMPLETE 199 dòng), lưu `lake/lineage/YYYYMMDD/`.
 - **Dữ liệu xác định**: `datagen/generate.py --seed 28` chạy 2 lần cùng sha256 `7dbc5f920b7f…`; seed khác cho checksum khác.
 - **Qdrant lọc theo vai trò** (trong truy vấn, filter `min_role`): analyst thấy DOC-CREDIT-06 (min_role analyst) cho câu hỏi về rủi ro, viewer không thấy; viewer `get_document DOC-CREDIT-06` bị từ chối. "Ai được phê duyệt hạn mức tín dụng?" → DOC-CREDIT-01/02/03 (score 0.62/0.53/0.51).
-- **Định nghĩa số liệu**: `confirmed_total_vnd` = tổng `amount_vnd` các đơn `status IN ('confirmed','paid')`; "đơn đã thanh toán trong 90 ngày" tính theo `order_date >= now() - 90 ngày` và `status='paid'`.
+- **Định nghĩa số liệu**: `confirmed_total_vnd` = tổng `amount_vnd` các đơn `status IN ('confirmed','paid')`; chỉ số đơn đã thanh toán trong 90 ngày dùng `updated_at >= now() - interval '90 days'` và `status='paid'`.
 
 ## 6. An toàn
 
@@ -185,22 +185,41 @@ Langfuse SDK bật `mask`; LiteLLM `redact_user_api_key_info: true`. Virtual key
 
 ## 10. Hạn chế chưa làm / chưa kiểm chứng
 
+### Rà soát bàn giao ngày 16/12/2026
+
+- Máy ARM64 có 16 GiB RAM. Docker Desktop báo 8 CPU và 7,75 GiB RAM cấp cho Linux. Ổ đĩa còn 6,5 GiB lúc kiểm tra. Hướng dẫn lab yêu cầu cấp ít nhất 12 GiB RAM cho Docker và chuẩn bị 40 GiB đĩa trống.
+- Kiểm tra cú pháp Bash, 18 tệp Python và cấu hình Compose đều đạt. Hai lần sinh seed 28 cho cùng SHA-256 `7dbc5f920b7f51117beb6553df841fca4999aa17f556ee5b2e5ae758c729f576`, trùng với bằng chứng CP2.
+- Khi chạy trên Docker Desktop, PostgreSQL báo `/bin/bash: bad interpreter: Permission denied` lúc thực thi script từ bind mount. Entrypoint nay sao chép script vào container với quyền 0644 để PostgreSQL nạp lúc khởi tạo. Chạy lại trên container tạm từ image pgvector PG16 đã có, xác nhận 200 khách, 2.000 đơn, 300 yêu cầu, 3 bảng trong publication và extension `vector`.
+- Lần thử `make up` ban đầu tạo `.env` cục bộ với quyền 600 và dừng vì khi đó chưa có `.llm.env`. Sau đó đã cấu hình `openrouter/openai/gpt-4.1-mini` trong `.llm.env`. OpenRouter trả HTTP 200 khi kiểm tra khóa và Compose đọc cấu hình thành công. Ba lần chạy chấp nhận, ảnh Grafana, ảnh trace Langfuse và demo vẫn chờ môi trường chạy đủ tài nguyên.
+
+### Hạn chế ghi nhận ở bản triển khai ban đầu
+
 - **Chưa có khóa LLM** → chưa chạy: agent `/chat` end-to-end, HITL duyệt/từ chối qua LLM, nhớ sau restart, case injection end-to-end, A2A tổng hợp, `make test` ×3, trace `agent-chat`, ảnh Grafana/Langfuse có dữ liệu chat. Mã đã viết đủ; công cụ phía sau đã kiểm bằng `/tools/call` và gọi MCP trực tiếp.
 - Agent không gửi `temperature` và tắt thinking qua `extra_body` cho model `anthropic/*` — làm theo tài liệu API của Claude Haiku 5.5 (từ chối sampling không mặc định), chưa quan sát thực tế trên hệ.
 - Sandbox dùng runc (không gVisor); sandbox-runner giữ docker.sock.
 - Không có traceparent nối trace backend ↔ LiteLLM (điểm cộng chưa làm); không có profile Qwen cục bộ; không có kịch bản thử tải.
 - Contract kiểm theo lô trên toàn bộ Silver (đơn giản, đủ cho 2.000 dòng; dữ liệu lớn cần kiểm theo phân vùng thay đổi).
-- Nhóm 1 người: không có PR/review chéo.
 
 ## 11. Đóng góp
 
 | Thành viên | Phần việc |
 |---|---|
 | Nguyễn Đăng Doanh (doanhnguyen28) | Toàn bộ: compose/hạ tầng, dữ liệu + CDC + lakehouse + contract + lineage, LiteLLM/JWT/MCP/A2A, agent + HITL + sandbox, Prometheus/Grafana/Langfuse, bộ test, báo cáo. Lịch sử git do thành viên tự commit. |
+| Đoàn Văn Tú (2A202603595) | Rà soát bàn giao, sửa khởi tạo PostgreSQL trên Docker Desktop, bổ sung tự tải embedding khi khởi động, kiểm tra trạng thái sẵn sàng của Gold và Qdrant, siết tiêu chí kết quả kiểm thử và cập nhật báo cáo. |
 
 ## 12. Khai báo sử dụng AI
 
-Bài làm có sử dụng **Claude Code (mô hình Claude Opus 5.5 của Anthropic)** làm trợ lý lập trình, theo cho phép của bài lab:
+Bản triển khai ban đầu khai báo sử dụng **Claude Code (Claude Opus 5.5 của Anthropic)** làm trợ lý lập trình:
 - **AI đã làm**: đọc đặc tả và pseudocode; sinh phần lớn mã nguồn và cấu hình (docker-compose, Dockerfile, SQL khởi tạo, pipeline, MCP server, agent, research-agent, sandbox, DAG, Prometheus/Grafana, script `make`, bộ test chấp nhận, `scripts/verify.py`); chạy lệnh dựng hệ, đọc log, chẩn đoán và sửa các lỗi ở mục 9; chạy các thí nghiệm CP1–CP6 và soạn bản nháp README/báo cáo này.
 - **Người làm kiểm soát**: yêu cầu và phạm vi, cấu hình máy/Docker, quyết định nộp, toàn bộ thao tác git; chịu trách nhiệm kiểm tra lại nội dung và vấn đáp.
 - **Nguyên tắc trung thực**: mọi số đo trong báo cáo lấy từ đầu ra thật trong `evidence/`; phần chưa chạy được (do thiếu khóa LLM) ghi rõ là chưa kiểm chứng, không điền số giả. Không có khóa/bí mật nào được gửi cho AI ngoài môi trường máy cục bộ.
+
+Ở lượt bàn giao của Đoàn Văn Tú, **Codex** hỗ trợ rà soát mã nguồn, chỉnh quy trình khởi động và kiểm thử, chạy kiểm tra cục bộ và cập nhật tài liệu.
+
+## 13. Kịch bản demo
+
+1. Chạy `make up`. Mở DAG `day28_cdc_pipeline` trong Airflow và ghi phiên bản từ `GET /publication`.
+2. Trên dữ liệu mẫu, chọn một khách phân khúc `mid` còn dư ít nhất 50 triệu so với trần 2 tỷ. Ghi hạn mức gốc rồi cập nhật `crm.accounts.credit_vnd` tăng 50 triệu và đặt `updated_at = now()`. Đợi DAG hoàn tất. Đối chiếu version và hạn mức mới qua `GET /facts/{id}` và `serving.account_features`.
+3. Đăng nhập với vai trò `analyst`, hỏi hạn mức vừa công bố qua `POST /chat`. Trong cùng thread, đề nghị tạo một yêu cầu hạn mức mới với mã khách, số tiền và lý do cụ thể. Kiểm tra `approval_required` và chưa có bản ghi tương ứng trong `erp.credit_requests`.
+4. Gửi `POST /chat/resume` với `approve: true` cho thread đó. Đối chiếu mã yêu cầu trong phản hồi và Postgres. Khôi phục hạn mức gốc ở CRM và đợi Gold phản ánh giá trị ban đầu.
+5. Mở Langfuse, tìm trace `agent-chat` theo session `analyst:<thread_id>` và mở span công cụ. Mở dashboard `Day28 platform` trong Grafana. Lưu ảnh hai màn hình vào `evidence/` sau khi che thông tin nhạy cảm.

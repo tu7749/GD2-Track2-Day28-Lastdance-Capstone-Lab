@@ -14,10 +14,9 @@ Yêu cầu: Docker Desktop/Engine (Compose v2) cấp ≥ 12 GiB RAM, Git Bash (W
 ```bash
 git clone <repo> day28 && cd day28
 printf 'LLM_API_KEY=%s\nLLM_MODEL=anthropic/claude-haiku-5-5\n' "<khóa-của-bạn>" > .llm.env && chmod 600 .llm.env
-make models    # (bash scripts/init-env.sh && docker compose --profile tools run --rm model-fetch) — tải MiniLM 1 lần, sinh .env ngẫu nhiên
-make up        # (bash scripts/up.sh) — build, dựng, seed, đăng ký CDC, tạo virtual key, chờ Gold + Qdrant sẵn sàng
+make up        # tải MiniLM khi thiếu, build, dựng, seed, đăng ký CDC, tạo virtual key, chờ Gold + Qdrant
 make test      # (python tests/acceptance/run.py) — 10 case chấp nhận, ghi evidence/test-runs/<thời điểm>.json
-make verify    # (python scripts/verify.py) — tự kiểm CP1..CP6, ghi evidence/cp*.txt
+VERIFY_EVIDENCE_DIR=evidence/recheck make verify  # ghi log kiểm lại, CP3 thay đổi dữ liệu mẫu
 make status    # (bash scripts/status.sh)
 make stop      # dừng, giữ dữ liệu; `make clean-volumes` để về máy trống
 ```
@@ -64,8 +63,7 @@ evidence/                   đầu ra thật CP1..CP7 và các lần make test
 
 ## Vai trò
 
-Nhóm 1 người — xem [TEAM.md](TEAM.md). Một thành viên đảm nhận mọi vai (Platform, Data, Gateway/Tools, Agent, Observability, Báo cáo).
-Có sử dụng trợ lý AI (Claude Code) — khai báo chi tiết ở mục 12 của [submission/REPORT.md](submission/REPORT.md).
+Đoàn Văn Tú (2A202603595) phụ trách hoàn thiện tích hợp và bàn giao. [TEAM.md](TEAM.md) ghi nguồn của bản triển khai ban đầu. Báo cáo ghi rõ môi trường, kết quả đo và việc sử dụng AI. [submission/REPORT.md](submission/REPORT.md)
 
 ## An toàn
 

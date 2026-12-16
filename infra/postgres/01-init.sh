@@ -1,5 +1,7 @@
 #!/bin/bash
 # Chạy 1 lần khi volume rỗng. Tạo DB, vai trò tối thiểu quyền, schema nguồn, publication CDC.
+# PostgreSQL source script 0644. Giữ shell options và biến cục bộ trong subshell.
+(
 set -euo pipefail
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres <<SQL
 CREATE ROLE cdc WITH LOGIN REPLICATION PASSWORD '${CDC_PASSWORD}';
@@ -79,3 +81,4 @@ for db in airflow litellm langfuse agent; do
   psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$db" -c "GRANT ALL ON SCHEMA public TO $owner;"
 done
 echo "init done"
+)

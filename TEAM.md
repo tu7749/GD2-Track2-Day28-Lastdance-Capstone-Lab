@@ -2,14 +2,6 @@
 
 | Họ tên | MSSV | GitHub | Vai chính | Vai phụ |
 |---|---|---|---|---|
-| Nguyễn Đăng Doanh | 2A202603597 | doanhnguyen28 | Platform, Data, Gateway/Tools, Agent | Observability, Tích hợp/Báo cáo |
+| Đoàn Văn Tú | 2A202603595 | tu7749 (chủ tài khoản của remote `origin`) | Hoàn thiện tích hợp và bàn giao | Rà soát báo cáo |
 
-Làm một mình nên một người đảm nhận đủ các vai gợi ý:
-- **Platform**: compose, mạng, volume, healthcheck, `make up`, secret/env.
-- **Data**: Postgres, dữ liệu mẫu, Debezium, Kafka, Airflow, Delta, contract, lineage, Qdrant.
-- **Gateway/Tools**: LiteLLM, JWT/RBAC, 3 MCP server, A2A research agent.
-- **Agent**: Agent API, bộ nhớ, duyệt người, idempotency, prompt, sandbox-runner.
-- **Observability**: Prometheus, SLO, Grafana, Langfuse, bộ test chấp nhận.
-- **Tích hợp/Báo cáo**: `make up`/`make test`, báo cáo, demo.
-
-Có dùng trợ lý AI (Claude Code) trong quá trình làm — khai báo ở mục 12 của `submission/REPORT.md`.
+Bản triển khai và bằng chứng ban đầu do Nguyễn Đăng Doanh (2A202603597, doanhnguyen28) đưa vào commit `2f7d4a8`. Nguồn đóng góp và việc sử dụng AI được ghi ở mục 11–12 của [báo cáo](submission/REPORT.md).

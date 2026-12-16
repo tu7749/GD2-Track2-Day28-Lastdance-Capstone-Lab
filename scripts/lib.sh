@@ -20,8 +20,9 @@ wait_healthy() {   # chờ các service healthy (tự viết vì `up --wait` tre
 
 wait_exit0() {
   for s in "$@"; do
+    local st=missing
     for i in $(seq 1 100); do
-      local id code st
+      local id code
       id=$(dc ps -a -q "$s" | head -1)
       st=$(docker inspect -f '{{.State.Status}}' "$id" 2>/dev/null || echo missing)
       code=$(docker inspect -f '{{.State.ExitCode}}' "$id" 2>/dev/null || echo -1)
@@ -31,6 +32,10 @@ wait_exit0() {
       fi
       sleep 3
     done
+    if [ "$st" != exited ]; then
+      echo "  $s chưa hoàn tất (trạng thái: $st)" >&2
+      return 1
+    fi
   done
 }
 

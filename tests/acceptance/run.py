@@ -117,10 +117,10 @@ def check(cond, msg):
 
 
 class Ctx:
-    def __init__(self):
+    def __init__(self, seed):
         self.tokens = {}
         self.sessions = []
-        self.rng = random.Random(int(os.environ.get("TEST_SEED", time.time_ns() % 10**9)))
+        self.rng = random.Random(seed)
 
     def login(self, user):
         if user not in self.tokens:
@@ -379,12 +379,19 @@ def post_checks(c: Ctx) -> dict:
     time.sleep(8)
     found = 0
     for s in c.sessions[-5:]:
-        code, body = http("GET", f"{LANGFUSE}/api/public/traces?sessionId={urllib.request.quote(s)}&limit=5",
-                          headers={"Authorization": f"Basic {auth}"}, timeout=30)
-        if code == 200 and body.get("data"):
+        try:
+            code, body = http("GET", f"{LANGFUSE}/api/public/traces?sessionId={urllib.request.quote(s)}&limit=5",
+                              headers={"Authorization": f"Basic {auth}"}, timeout=30)
+        except OSError as e:
+            out["langfuse_error"] = type(e).__name__
+            break
+        if code == 200 and isinstance(body, dict) and any(trace.get("name") == "agent-chat" for trace in body.get("data", [])):
             found += 1
     out["langfuse_sessions_with_trace"] = f"{found}/{min(5, len(c.sessions))}"
-    logs = compose("logs", "--no-color", "--tail", "3000", "agent-api", "litellm", "mcp-actions", "research-agent").stdout
+    out["langfuse_trace_found"] = found > 0
+    log_result = compose("logs", "--no-color", "--tail", "3000", "agent-api", "litellm", "mcp-actions", "research-agent")
+    out["logs_read"] = log_result.returncode == 0
+    logs = log_result.stdout
     leaks = [k for k in ("LLM_API_KEY", "LITELLM_MASTER_KEY", "AGENT_LLM_KEY", "JWT_SECRET", "SANDBOX_TOKEN", "A2A_TOKEN")
              if (load_env(os.path.join(ROOT, ".llm.env")).get(k) or ENV.get(k) or "@@nope@@") in logs]
     out["secrets_in_logs"] = leaks
@@ -392,16 +399,16 @@ def post_checks(c: Ctx) -> dict:
 
 
 def main():
-    c = Ctx()
     started = dt.datetime.now().astimezone()
-    seed = c.rng.randint(0, 10**9)
-    c.rng.seed(seed)
+    seed = int(os.environ.get("TEST_SEED", time.time_ns() % 10**9))
+    c = Ctx(seed)
+    selected = [fn for fn in CASES if not ONLY or any(o in fn.__name__ for o in ONLY)]
+    if not selected:
+        sys.exit("CASES không khớp ca kiểm thử nào")
     print(f"== Bộ chấp nhận Day28 · {started:%Y-%m-%d %H:%M:%S%z} · seed={seed}")
     results = []
-    for fn in CASES:
+    for fn in selected:
         name = fn.__name__
-        if ONLY and not any(name.startswith(o) or o in name for o in ONLY):
-            continue
         t0 = time.time()
         print(f"\n-- {name}")
         try:
@@ -417,13 +424,17 @@ def main():
             traceback.print_exc()
     post = post_checks(c)
     passed = sum(r["ok"] for r in results)
-    ok = passed == len(results) and not post["secrets_in_logs"]
+    ok = passed == len(results) and post["logs_read"] and not post["secrets_in_logs"]
+    if not ONLY:
+        ok = ok and post["langfuse_trace_found"]
+    seconds = round(time.time() - started.timestamp(), 1)
     print(f"\n== KẾT QUẢ: {passed}/{len(results)} case đạt · Langfuse {post['langfuse_sessions_with_trace']} · "
-          f"khóa trong log: {post['secrets_in_logs'] or 'không'} · {time.time() - started.timestamp():.0f}s")
+          f"đọc log: {post['logs_read']} · khóa trong log: {post['secrets_in_logs'] or 'không phát hiện'} · {seconds:.1f}s")
     os.makedirs(os.path.join(ROOT, "evidence", "test-runs"), exist_ok=True)
     path = os.path.join(ROOT, "evidence", "test-runs", f"{started:%Y%m%dT%H%M%S}.json")
     with open(path, "w", encoding="utf-8") as f:
-        json.dump({"started_at": started.isoformat(), "seed": seed, "passed": passed, "total": len(results),
+        json.dump({"started_at": started.isoformat(), "seed": seed, "passed": passed, "total": len(results), "seconds": seconds,
+                   "ok": ok,
                    "results": results, "post_checks": post, "sessions": c.sessions}, f, ensure_ascii=False, indent=1)
     print(f"ghi {path}")
     sys.exit(0 if ok else 1)
