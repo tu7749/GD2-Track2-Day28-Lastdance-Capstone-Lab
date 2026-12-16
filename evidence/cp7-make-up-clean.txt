@@ -1,0 +1,226 @@
+# cp7 — make up từ volume trống và chạy lại (máy Windows/Docker Desktop, 12 CPU / 11.36 GiB)
+
+## Lần 1: make clean-volumes && make up
+# cp7 make up từ volume trống — bắt đầu 2026-12-16 21:43:33+0700
+$ make clean-volumes
+$ make up
+[init-env] .env đã tồn tại, giữ nguyên
+
+[21:43:41] build image tự viết
+ Image vin-day28/sandbox-runner:latest Building 
+ Image vin-day28/research-agent:latest Building 
+ Image vin-day28/agent-api:latest Building 
+ Image vin-day28/mcp:latest Building 
+ Image vin-day28/pipeline:latest Building 
+ Image vin-day28/mcp:latest Built 
+ Image vin-day28/research-agent:latest Built 
+ Image vin-day28/sandbox-runner:latest Built 
+ Image vin-day28/agent-api:latest Built 
+ Image vin-day28/pipeline:latest Built 
+
+[21:43:44] khởi động lớp lõi: postgres, kafka, minio, qdrant
+  postgres           healthy
+  kafka              healthy
+  minio              healthy
+  qdrant             healthy
+
+[21:43:58] nạp dữ liệu mẫu xác định (seed=28)
+
+[21:43:59] khởi động toàn bộ service
+ Container vin-day28-minio-init-1 Exited 
+ Container vin-day28-minio-init-1 Exited 
+ Container vin-day28-minio-init-1 Exited 
+  connect            healthy
+  vllm-embedding     healthy
+  litellm            healthy
+  pipeline           healthy
+  mcp-data           healthy
+  mcp-knowledge      healthy
+  mcp-actions        healthy
+  research-agent     healthy
+  sandbox-runner     healthy
+  agent-api          healthy
+  clickhouse         healthy
+  redis              healthy
+  langfuse-web       healthy
+  langfuse-worker    healthy
+  prometheus         healthy
+  grafana            healthy
+  airflow            healthy
+  airflow-scheduler  healthy
+  register-cdc       exited 0
+  minio-init         exited 0
+  key agent-api       budget=1.0  -> HTTP 200
+  key research-agent  budget=0.5  -> HTTP 200
+  key pipeline        budget=0.1  -> HTTP 200
+  key mcp-knowledge   budget=0.1  -> HTTP 200
+  qdrant (HTTP có api-key) ok
+
+[21:46:48] chờ Gold được công bố lần đầu và tài liệu được index
+
+[21:46:48] Gold: {"gold_version":0,"region_summary_version":0,"published_at":"2026-12-16T14:46:15.604754+00:00","published_ts":1797432375.604754,"cdc_delay_seconds":78.413,"rows":200,"run_id":"scheduled__2026-12-16T14
+
+[21:46:59] Qdrant docs: "points_count":31
+SERVICE             STATUS                        PORTS
+agent-api           Up 2 minutes (healthy)        127.0.0.1:28101->8000/tcp
+airflow             Up 2 minutes (healthy)        127.0.0.1:28102->8080/tcp
+airflow-scheduler   Up About a minute (healthy)   8080/tcp
+clickhouse          Up 2 minutes (healthy)        8123/tcp, 9000/tcp, 9009/tcp
+connect             Up 2 minutes (healthy)        127.0.0.1:28115->8083/tcp
+grafana             Up 2 minutes (healthy)        127.0.0.1:28105->3000/tcp
+kafka               Up 3 minutes (healthy)        9092/tcp
+langfuse-web        Up 2 minutes (healthy)        127.0.0.1:28109->3000/tcp
+langfuse-worker     Up 2 minutes (healthy)        3030/tcp
+litellm             Up 2 minutes (healthy)        127.0.0.1:28108->4000/tcp
+mcp-actions         Up 2 minutes (healthy)        127.0.0.1:28114->8000/tcp
+mcp-data            Up 2 minutes (healthy)        127.0.0.1:28112->8000/tcp
+mcp-knowledge       Up 2 minutes (healthy)        127.0.0.1:28113->8000/tcp
+minio               Up 3 minutes (healthy)        127.0.0.1:28103->9000/tcp, 127.0.0.1:28104->9001/tcp
+minio-init          Exited (0) 2 minutes ago      
+pipeline            Up 2 minutes (healthy)        127.0.0.1:28116->8000/tcp
+postgres            Up 3 minutes (healthy)        5432/tcp
+prometheus          Up 2 minutes (healthy)        127.0.0.1:28106->9090/tcp
+qdrant              Up 3 minutes (healthy)        127.0.0.1:28107->6333/tcp
+redis               Up 2 minutes (healthy)        6379/tcp
+register-cdc        Exited (0) 2 minutes ago      
+research-agent      Up 2 minutes (healthy)        127.0.0.1:28111->8000/tcp
+sandbox-runner      Up 2 minutes (healthy)        8000/tcp
+vllm-embedding      Up 2 minutes (healthy)        
+
+NAME                            MEM USAGE / LIMIT     CPU %
+vin-day28-agent-api-1           59.07MiB / 512MiB     0.16%
+vin-day28-airflow-1             680.2MiB / 1.758GiB   0.10%
+vin-day28-airflow-scheduler-1   579.5MiB / 1.758GiB   54.32%
+vin-day28-clickhouse-1          294.4MiB / 2GiB       10.14%
+vin-day28-connect-1             391.6MiB / 1.27GiB    1.36%
+vin-day28-grafana-1             219.1MiB / 512MiB     0.24%
+vin-day28-kafka-1               287.4MiB / 1.172GiB   1.93%
+vin-day28-langfuse-web-1        1.064GiB / 3GiB       3.00%
+vin-day28-langfuse-worker-1     338.6MiB / 1.5GiB     10.02%
+vin-day28-litellm-1             844.2MiB / 2GiB       5.55%
+vin-day28-mcp-actions-1         31.75MiB / 384MiB     0.12%
+vin-day28-mcp-data-1            33.79MiB / 384MiB     0.12%
+vin-day28-mcp-knowledge-1       32.66MiB / 384MiB     0.11%
+vin-day28-minio-1               337.9MiB / 800MiB     6.03%
+vin-day28-pipeline-1            194.4MiB / 2GiB       10.86%
+vin-day28-postgres-1            143.5MiB / 1GiB       18.11%
+vin-day28-prometheus-1          81.09MiB / 512MiB     0.00%
+vin-day28-qdrant-1              116.8MiB / 1GiB       2.53%
+vin-day28-redis-1               17.91MiB / 256MiB     0.81%
+vin-day28-research-agent-1      26.3MiB / 384MiB      0.12%
+vin-day28-sandbox-runner-1      26.75MiB / 384MiB     0.15%
+vin-day28-vllm-embedding-1      3.079GiB / 5GiB       81.03%
+
+[21:47:02] XONG. agent-api http://127.0.0.1:28101  airflow :28102  grafana :28105  prometheus :28106  langfuse :28109
+make up EXIT=0 sau 202s — kết thúc 2026-12-16 21:47:02+0700
+
+## Lần 2: make up (idempotent, không seed lại)
+[init-env] .env đã tồn tại, giữ nguyên
+
+[21:47:17] build image tự viết
+ Image vin-day28/pipeline:latest Building 
+ Image vin-day28/research-agent:latest Building 
+ Image vin-day28/sandbox-runner:latest Building 
+ Image vin-day28/mcp:latest Building 
+ Image vin-day28/agent-api:latest Building 
+ Image vin-day28/mcp:latest Built 
+ Image vin-day28/research-agent:latest Built 
+ Image vin-day28/sandbox-runner:latest Built 
+ Image vin-day28/agent-api:latest Built 
+ Image vin-day28/pipeline:latest Built 
+
+[21:47:22] khởi động lớp lõi: postgres, kafka, minio, qdrant
+  postgres           healthy
+  kafka              healthy
+  minio              healthy
+  qdrant             healthy
+
+[21:47:26] dữ liệu nguồn đã có (200 khách) -> bỏ qua seed
+
+[21:47:26] khởi động toàn bộ service
+ Container vin-day28-minio-init-1 Exited 
+ Container vin-day28-minio-init-1 Exited 
+ Container vin-day28-minio-init-1 Exited 
+  connect            healthy
+  vllm-embedding     healthy
+  litellm            healthy
+  pipeline           healthy
+  mcp-data           healthy
+  mcp-knowledge      healthy
+  mcp-actions        healthy
+  research-agent     healthy
+  sandbox-runner     healthy
+  agent-api          healthy
+  clickhouse         healthy
+  redis              healthy
+  langfuse-web       healthy
+  langfuse-worker    healthy
+  prometheus         healthy
+  grafana            healthy
+  airflow            healthy
+  airflow-scheduler  healthy
+  register-cdc       exited 0
+  minio-init         exited 0
+  key agent-api       budget=1.0  -> HTTP 200
+  key research-agent  budget=0.5  -> HTTP 200
+  key pipeline        budget=0.1  -> HTTP 200
+  key mcp-knowledge   budget=0.1  -> HTTP 200
+  qdrant (HTTP có api-key) ok
+
+[21:47:40] chờ Gold được công bố lần đầu và tài liệu được index
+
+[21:47:41] Gold: {"gold_version":0,"region_summary_version":0,"published_at":"2026-12-16T14:46:15.604754+00:00","published_ts":1797432375.604754,"cdc_delay_seconds":78.413,"rows":200,"run_id":"scheduled__2026-12-16T14
+
+[21:47:41] Qdrant docs: "points_count":53
+SERVICE             STATUS                      PORTS
+agent-api           Up 3 minutes (healthy)      127.0.0.1:28101->8000/tcp
+airflow             Up 3 minutes (healthy)      127.0.0.1:28102->8080/tcp
+airflow-scheduler   Up 2 minutes (healthy)      8080/tcp
+clickhouse          Up 3 minutes (healthy)      8123/tcp, 9000/tcp, 9009/tcp
+connect             Up 3 minutes (healthy)      127.0.0.1:28115->8083/tcp
+grafana             Up 3 minutes (healthy)      127.0.0.1:28105->3000/tcp
+kafka               Up 3 minutes (healthy)      9092/tcp
+langfuse-web        Up 3 minutes (healthy)      127.0.0.1:28109->3000/tcp
+langfuse-worker     Up 3 minutes (healthy)      3030/tcp
+litellm             Up 3 minutes (healthy)      127.0.0.1:28108->4000/tcp
+mcp-actions         Up 3 minutes (healthy)      127.0.0.1:28114->8000/tcp
+mcp-data            Up 3 minutes (healthy)      127.0.0.1:28112->8000/tcp
+mcp-knowledge       Up 3 minutes (healthy)      127.0.0.1:28113->8000/tcp
+minio               Up 3 minutes (healthy)      127.0.0.1:28103->9000/tcp, 127.0.0.1:28104->9001/tcp
+minio-init          Exited (0) 14 seconds ago   
+pipeline            Up 3 minutes (healthy)      127.0.0.1:28116->8000/tcp
+postgres            Up 3 minutes (healthy)      5432/tcp
+prometheus          Up 3 minutes (healthy)      127.0.0.1:28106->9090/tcp
+qdrant              Up 3 minutes (healthy)      127.0.0.1:28107->6333/tcp
+redis               Up 3 minutes (healthy)      6379/tcp
+register-cdc        Exited (0) 13 seconds ago   
+research-agent      Up 3 minutes (healthy)      127.0.0.1:28111->8000/tcp
+sandbox-runner      Up 3 minutes (healthy)      8000/tcp
+vllm-embedding      Up 3 minutes (healthy)      
+
+NAME                            MEM USAGE / LIMIT     CPU %
+vin-day28-agent-api-1           56.77MiB / 512MiB     0.31%
+vin-day28-airflow-1             675.2MiB / 1.758GiB   0.12%
+vin-day28-airflow-scheduler-1   438.2MiB / 1.758GiB   2.01%
+vin-day28-clickhouse-1          257MiB / 2GiB         4.44%
+vin-day28-connect-1             394.6MiB / 1.27GiB    1.40%
+vin-day28-grafana-1             197.8MiB / 512MiB     0.20%
+vin-day28-kafka-1               301.1MiB / 1.172GiB   76.65%
+vin-day28-langfuse-web-1        1.046GiB / 3GiB       3.79%
+vin-day28-langfuse-worker-1     330.5MiB / 1.5GiB     0.67%
+vin-day28-litellm-1             820.1MiB / 2GiB       2.55%
+vin-day28-mcp-actions-1         30.77MiB / 384MiB     0.15%
+vin-day28-mcp-data-1            32.95MiB / 384MiB     0.13%
+vin-day28-mcp-knowledge-1       31.13MiB / 384MiB     0.18%
+vin-day28-minio-1               328MiB / 800MiB       0.00%
+vin-day28-pipeline-1            163.6MiB / 2GiB       0.11%
+vin-day28-postgres-1            142.5MiB / 1GiB       0.93%
+vin-day28-prometheus-1          75.14MiB / 512MiB     0.53%
+vin-day28-qdrant-1              95.12MiB / 1GiB       0.12%
+vin-day28-redis-1               17.54MiB / 256MiB     0.27%
+vin-day28-research-agent-1      26.28MiB / 384MiB     0.11%
+vin-day28-sandbox-runner-1      25.77MiB / 384MiB     0.11%
+vin-day28-vllm-embedding-1      2.989GiB / 5GiB       1.13%
+
+[21:47:43] XONG. agent-api http://127.0.0.1:28101  airflow :28102  grafana :28105  prometheus :28106  langfuse :28109
+make up lần 2 EXIT=0 sau 26s

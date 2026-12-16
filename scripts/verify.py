@@ -270,7 +270,7 @@ def cp4():
     code, b = mcp("http://127.0.0.1:28112/mcp", vt, "tools/call", {"name": "read_erp", "arguments": {"account_id": "C-1002"}})
     o.check("viewer gọi read_erp TRỰC TIẾP mcp-data -> từ chối", b["result"].get("isError") and "403" in b["result"]["content"][0]["text"],
             b["result"]["content"][0]["text"][:120])
-    c = R.Ctx()
+    c = R.Ctx(int(os.environ.get("TEST_SEED", "28")))
     code, _ = c.tool("viewer", "read_erp", {"account_id": "C-1002"})
     o.check("viewer gọi read_erp qua backend -> 403", code == 403, f"HTTP {code}")
     code, _ = mcp("http://127.0.0.1:28112/mcp", None, "tools/list")

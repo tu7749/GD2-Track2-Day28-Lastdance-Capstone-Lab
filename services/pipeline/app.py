@@ -509,6 +509,33 @@ def ensure_collection():
             _qdrant("PUT", f"/collections/{COLLECTION}/index?wait=true", json={"field_name": field, "field_schema": "keyword"})
 
 
+def refresh_docs_gauge() -> None:
+    """Đặt lại gauge từ Qdrant (số doc_id khác nhau). Gauge chỉ nằm trong RAM nên sau restart phải tính lại,
+    nếu không panel 'Tài liệu trong Qdrant' về 0 khi DAG tài liệu short-circuit (không có thay đổi)."""
+    try:
+        ids, offset = set(), None
+        while True:
+            body = {"limit": 512, "with_payload": ["doc_id"], "with_vector": False}
+            if offset is not None:
+                body["offset"] = offset
+            r = _qdrant("POST", f"/collections/{COLLECTION}/points/scroll", json=body)
+            if r.status_code != 200:
+                return
+            res = r.json()["result"]
+            ids.update(p["payload"].get("doc_id") for p in res["points"])
+            offset = res.get("next_page_offset")
+            if offset is None:
+                break
+        DOCS_INDEXED.set(len(ids))
+    except Exception:   # Qdrant chưa sẵn sàng: giữ nguyên, bước docs_embed sẽ đặt lại
+        pass
+
+
+@app.on_event("startup")
+def _startup_docs_gauge():
+    threading.Thread(target=refresh_docs_gauge, daemon=True).start()
+
+
 def step_docs_embed(run_id: str):
     rep = lake.get_json("contracts/docs_latest.json", {}) or {}
     if not rep.get("ok") or rep.get("silver_versions", {}).get("documents") != lake.version("silver/documents"):

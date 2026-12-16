@@ -1,0 +1,25 @@
+# cp3-lakehouse — 2026-12-16 21:48:32+0700
+Gold đang công bố: v0 lúc 2026-12-16T14:46:15.604754+00:00
+[PASS] 1. sửa nguồn -> gold_version tăng :: v0 -> v1 sau 40s
+[PASS]    GET /facts đổi theo :: credit_vnd=1450000000 gold_version=1
+[PASS]    serving.account_features cùng phiên bản :: ['1450000000', '1']
+[PASS] 2. vượt trần -> DAG đỏ ở contract_check :: sau 55s
+   run scheduled__2026-12-16T14:49:00+00:00: {'bronze_to_silver': 'success', 'cdc_to_bronze': 'success', 'contract_check': 'failed', 'silver_to_gold': 'upstream_failed', 'publish': 'upstream_failed'}
+[PASS]    silver_to_gold = upstream_failed :: upstream_failed
+[PASS]    publish = upstream_failed :: upstream_failed
+[PASS]    contract_check không retry (try_number=1) :: try_number=1
+[PASS]    Gold giữ nguyên phiên bản đã công bố :: v1
+[PASS]    /facts vẫn là giá trị cũ :: 1450000000
+[PASS]    báo cáo contract ghi vi phạm trần :: [{"dataset": "accounts", "check": "accounts_credit_within_segment_cap", "violations": 1, "ok": false}]
+[PASS]    có bản ghi quarantine :: [2026-12-16 14:50:06 UTC]   477B STANDARD 20261216/20261216T145006505590Z-contract.json
+[PASS]    sửa lại -> Gold công bố lại :: v2 sau 60s
+   run gần nhất: scheduled__2026-12-16T14:50:00+00:00 state=success
+[PASS] 3. xóa C-1196 -> biến mất khỏi Gold :: sau 61s, gold v3
+[PASS]    và khỏi serving
+[PASS] 4. chạy lại bronze 2 lần -> số dòng không đổi :: {'version': 4, 'rows': 2516} -> {'version': 4, 'rows': 2516}; lần 1 rows=0, lần 2 rows=0
+[PASS]    chạy lại gold/publish -> Gold không đổi phiên bản :: v3
+[PASS] 5. 'Ai được phê duyệt hạn mức tín dụng?' -> tài liệu tín dụng :: [('DOC-CREDIT-01', 0.6167), ('DOC-CREDIT-02', 0.5296), ('DOC-CREDIT-03', 0.5132)]
+[PASS] lineage OpenLineage có START/COMPLETE/FAIL + rowCount :: [('publish', 'COMPLETE', 0), ('publish', 'START', None), ('gold', 'COMPLETE', 199), ('gold', 'START', None), ('bronze', 'COMPLETE', 0), ('bronze', 'START', None)]
+bảng Delta: {"bronze/cdc": {"version": 4, "rows": 2516}, "bronze/documents": {"version": 0, "rows": 45}, "quarantine/cdc": null, "silver/accounts": {"version": 4, "rows": 199}, "silver/orders": {"version": 1, "rows": 1989}, "silver/credit_requests": {"version": 0, "rows": 300}, "silver/documents": {"version": 0, "rows": 45}, "gold/account_facts": {"version": 3, "rows": 199}, "gold/region_summary": {"version": 3, "rows": 8}}
+
+KẾT QUẢ: ĐẠT

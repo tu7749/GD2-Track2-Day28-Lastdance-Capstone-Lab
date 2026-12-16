@@ -1,7 +1,7 @@
 # Trên Windows: chạy trong Git Bash (cần GNU make) hoặc gọi trực tiếp `bash scripts/<tên>.sh`.
 SHELL := bash
 PY ?= $(shell command -v python3 >/dev/null 2>&1 && python3 -c "import sys" 2>/dev/null && echo python3 || echo python)
-.PHONY: models up test verify stop status down clean-volumes dashboard
+.PHONY: models up test verify stop status down clean-volumes dashboard screenshots
 
 models:        ## tải mô hình embedding vào ./models (chỉ một lần)
 	bash scripts/init-env.sh
@@ -30,3 +30,6 @@ clean-volumes: ## xóa sạch dữ liệu (máy trống)
 
 dashboard:
 	$(PY) scripts/gen_dashboard.py
+
+screenshots:   ## chụp Grafana + Langfuse vào submission/screenshots (cần: pip install websockets, Edge/Chrome)
+	$(PY) scripts/screenshots.py

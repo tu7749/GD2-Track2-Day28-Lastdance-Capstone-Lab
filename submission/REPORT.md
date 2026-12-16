@@ -2,7 +2,7 @@
 
 Người hoàn thiện bàn giao **Đoàn Văn Tú (2A202603595)**.
 
-Các số đo ở mục 2–9 thuộc lần chạy của Nguyễn Đăng Doanh (2A202603597), tác giả bản triển khai trong commit `2f7d4a8`. Đầu ra gốc nằm trong `evidence/`. Kết quả rà soát trên máy của Tú nằm ở mục 10. Mục 11–12 ghi nguồn đóng góp và việc sử dụng AI.
+Các số đo ở mục 2–9 thuộc lần chạy của Nguyễn Đăng Doanh (2A202603597), tác giả bản triển khai trong commit `2f7d4a8`. Đầu ra gốc nằm trong `evidence/`. Kết quả rà soát trên máy của Tú và lần kiểm lại toàn bộ trên máy Windows của Doanh (tối 16/12, `evidence/recheck/`, `evidence/cp7-make-up-clean.txt`) nằm ở mục 10. Mục 11–12 ghi nguồn đóng góp và việc sử dụng AI.
 
 > **Trạng thái tại thời điểm viết:** toàn bộ phần dữ liệu, gateway, MCP, phân quyền, sandbox, quan sát đã chạy và kiểm chứng.
 > Phần cần gọi LLM thật (agent `/chat`, A2A tổng hợp câu trả lời, `make test` 10 case, trace `agent-chat`) **chưa kiểm chứng được**
@@ -88,6 +88,7 @@ Khác biệt so với đặc tả và lý do:
 | CP5 sandbox | `evidence/cp5-sandbox.txt` | 10 thử nghiệm, tất cả bị chặn đúng cách (mục 6) |
 | CP7 bàn giao (phần không cần LLM) | `evidence/cp7-secret-scan.txt` | log 24h (30.533 dòng) không chứa giá trị bí mật nào trong 33 bí mật; `.env`/`.llm.env`/`.work` không nằm trong tập file commit; chưa chạy `make test` ×3 |
 | CP6 quan sát | `evidence/cp6-observability.txt`, `evidence/cp6-alert-drill.txt` | Prometheus 10/10 up, rule nạp đủ, 22 panel (17 có dữ liệu khi chưa có chat), trace LiteLLM có; rớt trace `agent-chat` (cần LLM) |
+| **Kiểm lại 16/12 21:43–22:03** (hệ dựng lại từ volume trống) | `evidence/recheck/*.txt`, `evidence/cp7-make-up-clean.txt` | `make up` từ trống EXIT 0 sau 202 s, chạy lại EXIT 0 sau 26 s; CP1 14/15, CP2 8/8, CP3 20/20, CP4 12/13, CP5 10/10 bị chặn, CP6 + diễn tập alert đạt; vẫn chỉ rớt 3 mục cần LLM (chat `llm`, A2A tổng hợp, trace `agent-chat`); log 24h không chứa bí mật |
 
 ### 4.2 `make test` (10 case chấp nhận)
 
@@ -160,7 +161,11 @@ Langfuse SDK bật `mask`; LiteLLM `redact_user_api_key_info: true`. Virtual key
 - **Diễn tập alert** (`evidence/cp6-alert-drill.txt`, 2026-12-16 14:52): dừng container pipeline → sau 80 s `ScrapeDown{job=pipeline}` **firing**, `PipelineStalled` **pending** (vế `absent()` khi mất metric, `for: 2m`); bật lại → cả hai hết sau 20 s. Lúc nhàn rỗi trước diễn tập: không có alert nào.
 - **Grafana**: dashboard `day28-platform` 22 panel (khả dụng, p95, chat theo kết quả, công cụ theo tên, từ chối theo vai trò, Gold version, độ trễ CDC, bước pipeline, contract fail, quarantine, tài liệu đã index, sandbox theo kết quả, A2A, chi phí theo virtual key, token vào/ra, request LiteLLM…). Lúc kiểm 17/22 panel có dữ liệu; 5 panel còn trống đều là số liệu chat/A2A/ghi yêu cầu qua agent — cần khóa LLM.
 - **Langfuse**: đã có trace `litellm-aembedding`, `litellm-call_mcp_tool`, `litellm-acompletion` từ LiteLLM. Trace `agent-chat` (span gốc, `session_id=<sub>:<thread>`, span con cho từng tool qua `CallbackHandler`) đã cài nhưng chưa có dữ liệu vì chat cần LLM.
-- Ảnh chụp Grafana/Langfuse: `submission/` — _(chụp sau khi chạy `make test` có khóa)_.
+- **Ảnh chụp** (chụp tự động bằng `scripts/screenshots.py` — Edge headless + DevTools Protocol, đăng nhập bằng mật khẩu trong `.env`, không in ra):
+  - `submission/screenshots/grafana-day28-platform.png`: 22 panel, 10/10 target up, Gold v4, độ trễ CDC, bước pipeline (có `contract failed`), vi phạm contract `accounts_credit_within_segment_cap` + quarantine, sandbox ok/error/timeout, tài liệu trong Qdrant 45, yêu cầu ghi qua mcp-actions (created/replay/account_not_found). 4 panel chat/công cụ còn "No data" vì chưa có chat (thiếu khóa LLM).
+  - `submission/screenshots/langfuse-traces.png`: danh sách trace (embedding tài liệu, `litellm-acompletion` lỗi 401, `research-agent`, `litellm-list_mcp_tools`).
+  - `submission/screenshots/langfuse-trace-detail.png`: chi tiết một trace `litellm-aembedding` (input tiếng Việt, metadata, chi phí 0).
+  - Ảnh không chứa khóa (đã quét byte ảnh với 33 giá trị bí mật — `evidence/recheck/cp7-secret-scan.txt`). Ảnh có trace `agent-chat` cần chụp lại sau khi có khóa LLM.
 
 ## 8. Chi phí LLM
 
@@ -182,6 +187,9 @@ Langfuse SDK bật `mask`; LiteLLM `redact_user_api_key_info: true`. Virtual key
 | 8 | Prometheus target `litellm` down: 401 Unauthorized | LiteLLM v1.111 mặc định `require_auth_for_metrics_endpoint=True`; virtual key thường không được, chỉ master key | Đặt `require_auth_for_metrics_endpoint: false` (cổng chỉ bind 127.0.0.1, metrics đã redact) thay vì giao master key cho Prometheus; sửa panel dùng nhãn `requested_model` (metric không có nhãn `model`) |
 | 9 | Script kiểm thử crash `JSONDecodeError` khi gọi `/mcp/` | LiteLLM trả `text/event-stream` (SSE), helper HTTP luôn `json.loads` | Helper trả văn bản thô khi không phải JSON, caller tách dòng `data:` |
 | 10 | `curl` gửi JSON tiếng Việt từ Git Bash → 400 parse error | Git Bash chuyển mã đối số dòng lệnh sang codepage Windows | Dùng Python (UTF-8) cho mọi request có tiếng Việt |
+| 11 | Sau khi hợp nhất commit bàn giao, `make verify` CP4 sẽ crash `TypeError` | Commit `c2799ab` đổi `Ctx.__init__` trong `tests/acceptance/run.py` sang bắt buộc `seed`, nhưng `scripts/verify.py` vẫn gọi `R.Ctx()` (hai file dùng chung lớp, không có test bắt lỗi chữ ký) | `verify.py` truyền `TEST_SEED` (mặc định 28); chạy lại CP4 đạt 12/13 |
+| 12 | Panel "Tài liệu trong Qdrant" hiện 0 trong khi Qdrant có 53 point | Gauge `day28_pipeline_docs_indexed` chỉ nằm trong RAM và chỉ được đặt khi bước `docs_embed` chạy; sau khi pipeline restart (diễn tập alert) DAG tài liệu short-circuit vì không có thay đổi nên gauge giữ 0 → dashboard báo sai | Lúc khởi động, pipeline đếm `doc_id` trong Qdrant để đặt lại gauge (luồng nền, bỏ qua nếu Qdrant chưa sẵn sàng); sau restart gauge = 45 |
+| 13 | Ảnh Grafana chụp headless trắng trơn dù DOM có đủ 22 panel; Langfuse chỉ có khung xương đang tải | `Page.captureScreenshot` với `captureBeyondViewport=true` buộc trang layout lại khi chụp, Grafana (Scenes) dỡ panel; chụp trước khi bảng Langfuse tải xong | Đặt kích thước cửa sổ lúc khởi chạy, chụp trong viewport, chờ điều kiện DOM (≥ 12 panel / có tên trace) thay vì ngủ cố định |
 
 ## 10. Hạn chế chưa làm / chưa kiểm chứng
 
@@ -191,6 +199,13 @@ Langfuse SDK bật `mask`; LiteLLM `redact_user_api_key_info: true`. Virtual key
 - Kiểm tra cú pháp Bash, 18 tệp Python và cấu hình Compose đều đạt. Hai lần sinh seed 28 cho cùng SHA-256 `7dbc5f920b7f51117beb6553df841fca4999aa17f556ee5b2e5ae758c729f576`, trùng với bằng chứng CP2.
 - Khi chạy trên Docker Desktop, PostgreSQL báo `/bin/bash: bad interpreter: Permission denied` lúc thực thi script từ bind mount. Entrypoint nay sao chép script vào container với quyền 0644 để PostgreSQL nạp lúc khởi tạo. Chạy lại trên container tạm từ image pgvector PG16 đã có, xác nhận 200 khách, 2.000 đơn, 300 yêu cầu, 3 bảng trong publication và extension `vector`.
 - Lần thử `make up` ban đầu tạo `.env` cục bộ với quyền 600 và dừng vì khi đó chưa có `.llm.env`. Sau đó đã cấu hình `openrouter/openai/gpt-4.1-mini` trong `.llm.env`. OpenRouter trả HTTP 200 khi kiểm tra khóa và Compose đọc cấu hình thành công. Ba lần chạy chấp nhận, ảnh Grafana, ảnh trace Langfuse và demo vẫn chờ môi trường chạy đủ tài nguyên.
+
+### Kiểm lại trên máy Windows ngày 16/12/2026 (Nguyễn Đăng Doanh)
+
+- Máy và Docker như mục 2 (x86_64, 12 CPU / 11,36 GiB cho Docker). `.llm.env` vẫn là placeholder trên máy này nên các phần cần LLM vẫn chưa chạy.
+- `make clean-volumes && make up` (xóa toàn bộ volume `vin-day28`): **EXIT 0 sau 202 s** (image đã có sẵn trong cache), 22/22 healthy, `register-cdc` và `minio-init` thoát 0, Gold v0 công bố 200 khách, Qdrant 53 point. Chạy `make up` lần 2: **EXIT 0 sau 26 s**, bỏ qua seed. Bản sửa entrypoint PostgreSQL của Tú chạy đúng trên Docker Desktop/Windows. Đầu ra: `evidence/cp7-make-up-clean.txt`.
+- `VERIFY_EVIDENCE_DIR=evidence/recheck make verify` + `alerts` + sandbox: kết quả giống lần đầu (bảng 4.1, dòng "Kiểm lại"). Lỗi #11 và #12 phát hiện và sửa trong lần này.
+- Ghi nhận: trong Langfuse xuất hiện thêm trace `a2a.client.transports.jsonrpc.JsonRpcTransport.close` — span OpenTelemetry do a2a-sdk tự phát, bị Langfuse SDK v3 (dùng OTel toàn cục) thu luôn. Vô hại nhưng gây nhiễu; chưa lọc.
 
 ### Hạn chế ghi nhận ở bản triển khai ban đầu
 
@@ -205,6 +220,7 @@ Langfuse SDK bật `mask`; LiteLLM `redact_user_api_key_info: true`. Virtual key
 | Thành viên | Phần việc |
 |---|---|
 | Nguyễn Đăng Doanh (doanhnguyen28) | Toàn bộ: compose/hạ tầng, dữ liệu + CDC + lakehouse + contract + lineage, LiteLLM/JWT/MCP/A2A, agent + HITL + sandbox, Prometheus/Grafana/Langfuse, bộ test, báo cáo. Lịch sử git do thành viên tự commit. |
+| Nguyễn Đăng Doanh — lượt kiểm lại 16/12 | Dựng lại từ volume trống trên Windows, chạy lại CP1–CP7 vào `evidence/recheck/`, sửa `verify.py` theo chữ ký `Ctx(seed)` mới, sửa gauge tài liệu sau restart, viết `scripts/screenshots.py` và chụp ảnh Grafana/Langfuse, cập nhật báo cáo. |
 | Đoàn Văn Tú (2A202603595) | Rà soát bàn giao, sửa khởi tạo PostgreSQL trên Docker Desktop, bổ sung tự tải embedding khi khởi động, kiểm tra trạng thái sẵn sàng của Gold và Qdrant, siết tiêu chí kết quả kiểm thử và cập nhật báo cáo. |
 
 ## 12. Khai báo sử dụng AI
@@ -215,6 +231,8 @@ Bản triển khai ban đầu khai báo sử dụng **Claude Code (Claude Opus 5
 - **Nguyên tắc trung thực**: mọi số đo trong báo cáo lấy từ đầu ra thật trong `evidence/`; phần chưa chạy được (do thiếu khóa LLM) ghi rõ là chưa kiểm chứng, không điền số giả. Không có khóa/bí mật nào được gửi cho AI ngoài môi trường máy cục bộ.
 
 Ở lượt bàn giao của Đoàn Văn Tú, **Codex** hỗ trợ rà soát mã nguồn, chỉnh quy trình khởi động và kiểm thử, chạy kiểm tra cục bộ và cập nhật tài liệu.
+
+Ở lượt kiểm lại ngày 16/12 của Nguyễn Đăng Doanh, tiếp tục dùng **Claude Code (Claude Opus 5.5)**: rà soát commit bàn giao và phát hiện lỗi #11, chạy `make up` từ trống và toàn bộ `make verify`, sửa lỗi #11–#13, viết `scripts/screenshots.py`, chụp ảnh, quét bí mật và cập nhật README/báo cáo. Thành viên đọc lại kết quả và tự quyết định commit/push; commit đứng tên thành viên (không ghi AI là đồng tác giả), việc dùng AI được khai báo tại mục này. Không có khóa hay mật khẩu nào được gửi ra ngoài máy cục bộ; AI không tự tìm hay dùng khóa LLM của người dùng.
 
 ## 13. Kịch bản demo
 

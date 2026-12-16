@@ -47,7 +47,7 @@ Không publish cổng: postgres, kafka, vllm-embedding (mạng `models` internal
 
 ```
 docker-compose.yml          toàn bộ service, mem_limit, healthcheck, 5 mạng
-Makefile, scripts/          init-env, up, litellm-keys, status, verify.py, gen_dashboard.py
+Makefile, scripts/          init-env, up, litellm-keys, status, verify.py, gen_dashboard.py, screenshots.py (ảnh Grafana/Langfuse, cần `pip install websockets`)
 infra/                      postgres init SQL, debezium connector, litellm config, prometheus (+SLO), grafana, clickhouse
 datagen/                    sinh dữ liệu CRM/ERP xác định theo seed + 45 tài liệu chính sách (có 1 tài liệu "độc" để thử injection)
 contracts/silver.yaml       data contract (28 check)
@@ -58,7 +58,8 @@ services/agent              agent-api (LangChain create_agent + LangGraph Postgr
 services/research           research-agent A2A
 services/sandbox            sandbox-runner (Docker SDK, container dùng một lần, không mạng)
 tests/acceptance/run.py     10 case chấp nhận (chỉ thư viện chuẩn)
-evidence/                   đầu ra thật CP1..CP7 và các lần make test
+evidence/                   đầu ra thật CP1..CP7 (lần đầu), evidence/recheck/ (kiểm lại 16/12), các lần make test
+submission/                 REPORT.md + screenshots/ (Grafana, Langfuse)
 ```
 
 ## Vai trò

@@ -1,0 +1,17 @@
+# cp1-core — 2026-12-16 21:47:56+0700
+[PASS] pg_isready :: /var/run/postgresql:5432 - accepting connections
+[PASS] extension vector (\dx)
+[PASS] wal_level=logical
+[PASS] vai trò tối thiểu quyền
+[PASS] agent_app chỉ SELECT+INSERT trên erp.credit_requests :: [['INSERT'], ['SELECT']]
+[PASS] Qdrant từ chối khi thiếu api-key :: HTTP 401
+[PASS] Qdrant chấp nhận api-key :: {'result': {'collections': [{'name': 'docs'}]}, 'status': 'ok', 'time': 5.37e-06}
+[PASS] LiteLLM /health/liveliness :: I'm alive!
+[PASS] LiteLLM key sai -> 401 :: HTTP 401
+[FAIL] chat qua alias llm :: HTTP 401: '{\'error\': {\'message\': \'litellm.AuthenticationError: AnthropicException - {"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"},"request_id":"req_011Ci5b5H7jqXnJvKSq8cfP'
+[PASS] embeddings model embed = 384 chiều :: dim=384
+[PASS] virtual key pipeline có ngân sách và ghi spend :: max_budget=0.1 spend=0.0
+[PASS] spend log có bản ghi embed :: 49 bản ghi
+[PASS] /metrics/ có litellm_* :: 146 dòng litellm_*
+
+KẾT QUẢ: 1 mục rớt

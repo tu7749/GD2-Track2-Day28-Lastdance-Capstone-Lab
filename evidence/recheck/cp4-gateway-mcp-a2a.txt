@@ -1,0 +1,16 @@
+# cp4-gateway-mcp-a2a — 2026-12-16 21:52:14+0700
+[PASS] LiteLLM /mcp tools/list thấy đủ 8 công cụ của 3 server :: ['mcp_actions-create_credit_request', 'mcp_data-describe_dataset', 'mcp_data-get_lineage', 'mcp_data-query_gold', 'mcp_data-read_crm', 'mcp_data-read_erp', 'mcp_knowledge-get_document', 'mcp_knowledge-search_documents']
+[PASS] viewer gọi read_erp TRỰC TIẾP mcp-data -> từ chối :: Error executing tool read_erp: FORBIDDEN (403): vai trò 'viewer' không được dùng công cụ read_erp
+[PASS] viewer gọi read_erp qua backend -> 403 :: HTTP 403
+[PASS] MCP không JWT -> 401 :: HTTP 401
+[PASS] MCP JWT sai chữ ký -> 401 :: HTTP 401
+[PASS] create_credit_request 2 lần cùng key -> 1 dòng, cùng mã :: {'request_id': 'R-7739425331', 'account_id': 'C-1003', 'requested_vnd': 30000000, 'status': 'submitted', 'created': True, 'idempotent_replay': False} | {'request_id': 'R-7739425331', 'account_id': 'C-1003', 'requested_vnd': 30000000, 'status': 'submitted', 'created': False, 'idempotent_replay': True} | rows=1
+[PASS] viewer create_credit_request trực tiếp -> từ chối :: Error executing tool create_credit_request: FORBIDDEN (403): vai trò 'viewer' không được dùng công c
+[PASS] kiểm tham số: > 5 tỷ -> lỗi :: Error executing tool create_credit_request: requested_vnd phải trong khoảng (0, 5,000,000,000] VND
+[PASS] kiểm tham số: khách không tồn tại -> lỗi :: Error executing tool create_credit_request: khách hàng C-999999 không tồn tại
+[PASS] kiểm tham số: key < 8 ký tự -> lỗi :: Error executing tool create_credit_request: idempotency_key phải dài 8-80 ký tự
+[PASS] agent card công khai (không token) :: {"name": "research-agent", "version": "1.0.0", "skills": [{"id": "policy-research", "name": "Nghiên cứu chính sách", "description": "Nhận câu hỏi tiếng Việt, tìm tài liệu chính sách liên quan, trả lời ngắn có trích [DOC-...] (artifact answer + sources).", "tags": ["policy", "credit", "research"], "e
+[PASS] gửi tác vụ A2A không token -> 401 :: HTTP 401
+[FAIL] A2A tác vụ có token -> completed + artifact answer/sources :: {"tool": "ask_research_agent", "result": {"task_id": "1730f85a-d37c-43a8-a6f5-9b921c2301d2", "state": "TASK_STATE_FAILED", "answer": "", "sources": [], "status_message": "Research agent lỗi: HTTPStatusError: Client error '401 Unauthorized' for url 'http://litellm:4000/v1/chat/completions'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401"}}
+
+KẾT QUẢ: 1 mục rớt
