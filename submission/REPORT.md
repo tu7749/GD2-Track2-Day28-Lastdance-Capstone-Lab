@@ -1,6 +1,6 @@
 # Báo cáo Capstone Day 28 — Trợ lý dữ liệu nội bộ
 
-Người hoàn thiện bàn giao **Đoàn Văn Tú (2A202603595)**.
+Nhóm 2 người: **Nguyễn Đăng Doanh (2A202603597)** — bản triển khai ban đầu và kiểm lại; **Đoàn Văn Tú (2A202603595)** — hoàn thiện bàn giao.
 
 Các số đo ở mục 2–9 thuộc lần chạy của Nguyễn Đăng Doanh (2A202603597), tác giả bản triển khai trong commit `2f7d4a8`. Đầu ra gốc nằm trong `evidence/`. Kết quả rà soát trên máy của Tú và lần kiểm lại toàn bộ trên máy Windows của Doanh (tối 16/12, `evidence/recheck/`, `evidence/cp7-make-up-clean.txt`) nằm ở mục 10. Mục 11–12 ghi nguồn đóng góp và việc sử dụng AI.
 

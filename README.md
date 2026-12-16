@@ -64,7 +64,7 @@ submission/                 REPORT.md + screenshots/ (Grafana, Langfuse)
 
 ## Vai trò
 
-Đoàn Văn Tú (2A202603595) phụ trách hoàn thiện tích hợp và bàn giao. [TEAM.md](TEAM.md) ghi nguồn của bản triển khai ban đầu. Báo cáo ghi rõ môi trường, kết quả đo và việc sử dụng AI. [submission/REPORT.md](submission/REPORT.md)
+Nhóm 2 người: Nguyễn Đăng Doanh (2A202603597) làm bản triển khai ban đầu và kiểm lại trên Windows; Đoàn Văn Tú (2A202603595) phụ trách hoàn thiện tích hợp và bàn giao. Chi tiết ở [TEAM.md](TEAM.md). Báo cáo ghi rõ môi trường, kết quả đo và việc sử dụng AI. [submission/REPORT.md](submission/REPORT.md)
 
 ## An toàn
 
