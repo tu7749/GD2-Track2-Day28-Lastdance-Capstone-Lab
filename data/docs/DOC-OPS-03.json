@@ -1,0 +1,7 @@
+{
+  "id": "DOC-OPS-03",
+  "title": "Sao lưu dữ liệu",
+  "category": "ops",
+  "min_role": "viewer",
+  "content": "Cơ sở dữ liệu nguồn sao lưu hằng ngày lúc 01:00, giữ 30 bản; kiểm tra khôi phục mỗi quý."
+}

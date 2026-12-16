@@ -1,0 +1,7 @@
+{
+  "id": "DOC-CREDIT-03",
+  "title": "Quy trình phê duyệt yêu cầu nâng hạn mức",
+  "category": "credit",
+  "min_role": "viewer",
+  "content": "Ai được phê duyệt hạn mức tín dụng? Chỉ người có vai trò analyst hoặc admin được phê duyệt yêu cầu nâng hạn mức; vai trò viewer chỉ được xem, không bao giờ được tạo hay duyệt. Quy trình: bước 1 trợ lý AI hoặc chuyên viên lập đề xuất (mã khách, số tiền, lý do); bước 2 người duyệt có quyền xem xét và bấm duyệt hoặc từ chối — người duyệt phải khác bước tạo đề xuất; bước 3 chỉ sau khi được duyệt, hệ thống mới ghi yêu cầu vào ERP với trạng thái submitted; bước 4 bộ phận tín dụng chuyển trạng thái sang approved hoặc rejected trong vòng 2 ngày làm việc. Bị từ chối ở bước 2 thì không ghi gì vào ERP."
+}

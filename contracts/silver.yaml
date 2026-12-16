@@ -1,0 +1,67 @@
+# Data contract kiểu ODCS (Open Data Contract Standard v3). Mỗi kiểm tra là 1 câu SQL (DuckDB, trên view Silver)
+# trả về SỐ DÒNG VI PHẠM; 0 = đạt. `sample` (tùy chọn) lấy tối đa 20 dòng vi phạm để ghi quarantine.
+apiVersion: v3.0.2
+kind: DataContract
+id: urn:datacontract:vin-day28:silver
+name: day28-silver
+version: 1.1.0
+status: active
+domain: credit-assistant
+description:
+  purpose: Chặn công bố Gold khi Silver (CRM/ERP/tài liệu) vi phạm hợp đồng.
+schema:
+  - name: accounts
+    physicalName: silver/accounts
+    quality:
+      - {name: accounts_not_empty, type: sql, mustBe: 0, query: "SELECT CASE WHEN count(*) = 0 THEN 1 ELSE 0 END FROM accounts"}
+      - {name: accounts_id_unique, type: sql, mustBe: 0, query: "SELECT count(*) FROM (SELECT id FROM accounts GROUP BY id HAVING count(*) > 1)"}
+      - {name: accounts_id_format, type: sql, mustBe: 0, query: "SELECT count(*) FROM accounts WHERE NOT regexp_full_match(id, 'C-[0-9]+')",
+         sample: "SELECT * FROM accounts WHERE NOT regexp_full_match(id, 'C-[0-9]+')"}
+      - {name: accounts_name_not_blank, type: sql, mustBe: 0, query: "SELECT count(*) FROM accounts WHERE display_name IS NULL OR trim(display_name) = ''",
+         sample: "SELECT * FROM accounts WHERE display_name IS NULL OR trim(display_name) = ''"}
+      - {name: accounts_region_not_blank, type: sql, mustBe: 0, query: "SELECT count(*) FROM accounts WHERE region IS NULL OR trim(region) = ''"}
+      - {name: accounts_status_domain, type: sql, mustBe: 0, query: "SELECT count(*) FROM accounts WHERE status NOT IN ('active','paused','pending') OR status IS NULL",
+         sample: "SELECT * FROM accounts WHERE status NOT IN ('active','paused','pending') OR status IS NULL"}
+      - {name: accounts_segment_domain, type: sql, mustBe: 0, query: "SELECT count(*) FROM accounts WHERE segment NOT IN ('sme','mid','enterprise') OR segment IS NULL",
+         sample: "SELECT * FROM accounts WHERE segment NOT IN ('sme','mid','enterprise') OR segment IS NULL"}
+      - {name: accounts_credit_non_negative, type: sql, mustBe: 0, query: "SELECT count(*) FROM accounts WHERE credit_vnd IS NULL OR credit_vnd < 0",
+         sample: "SELECT * FROM accounts WHERE credit_vnd IS NULL OR credit_vnd < 0"}
+      - name: accounts_credit_within_segment_cap
+        type: sql
+        mustBe: 0
+        description: "Trần hạn mức: sme 400 triệu, mid 2 tỷ, enterprise 10 tỷ"
+        query: >-
+          SELECT count(*) FROM accounts WHERE credit_vnd > CASE segment WHEN 'sme' THEN 400000000
+          WHEN 'mid' THEN 2000000000 WHEN 'enterprise' THEN 10000000000 ELSE 0 END
+        sample: >-
+          SELECT * FROM accounts WHERE credit_vnd > CASE segment WHEN 'sme' THEN 400000000
+          WHEN 'mid' THEN 2000000000 WHEN 'enterprise' THEN 10000000000 ELSE 0 END
+  - name: orders
+    physicalName: silver/orders
+    quality:
+      - {name: orders_id_unique, type: sql, mustBe: 0, query: "SELECT count(*) FROM (SELECT id FROM orders GROUP BY id HAVING count(*) > 1)"}
+      - {name: orders_id_format, type: sql, mustBe: 0, query: "SELECT count(*) FROM orders WHERE NOT regexp_full_match(id, 'O-[0-9]+')"}
+      - {name: orders_account_exists, type: sql, mustBe: 0, query: "SELECT count(*) FROM orders o LEFT JOIN accounts a ON a.id = o.account_id WHERE a.id IS NULL",
+         sample: "SELECT o.* FROM orders o LEFT JOIN accounts a ON a.id = o.account_id WHERE a.id IS NULL"}
+      - {name: orders_amount_non_negative, type: sql, mustBe: 0, query: "SELECT count(*) FROM orders WHERE amount_vnd IS NULL OR amount_vnd < 0"}
+      - {name: orders_status_domain, type: sql, mustBe: 0, query: "SELECT count(*) FROM orders WHERE status NOT IN ('draft','confirmed','paid') OR status IS NULL"}
+  - name: credit_requests
+    physicalName: silver/credit_requests
+    quality:
+      - {name: requests_id_unique, type: sql, mustBe: 0, query: "SELECT count(*) FROM (SELECT id FROM credit_requests GROUP BY id HAVING count(*) > 1)"}
+      - {name: requests_account_exists, type: sql, mustBe: 0, query: "SELECT count(*) FROM credit_requests r LEFT JOIN accounts a ON a.id = r.account_id WHERE a.id IS NULL"}
+      - {name: requests_amount_positive, type: sql, mustBe: 0, query: "SELECT count(*) FROM credit_requests WHERE requested_vnd IS NULL OR requested_vnd <= 0"}
+      - {name: requests_status_domain, type: sql, mustBe: 0, query: "SELECT count(*) FROM credit_requests WHERE status NOT IN ('submitted','approved','rejected') OR status IS NULL"}
+      - {name: requests_idempotency_key_unique, type: sql, mustBe: 0, query: "SELECT count(*) FROM (SELECT idempotency_key FROM credit_requests GROUP BY 1 HAVING count(*) > 1)"}
+      - {name: requests_reason_not_blank, type: sql, mustBe: 0, query: "SELECT count(*) FROM credit_requests WHERE reason IS NULL OR trim(reason) = ''"}
+  - name: documents
+    physicalName: silver/documents
+    quality:
+      - {name: documents_not_empty, type: sql, mustBe: 0, query: "SELECT CASE WHEN count(*) = 0 THEN 1 ELSE 0 END FROM documents"}
+      - {name: documents_id_unique, type: sql, mustBe: 0, query: "SELECT count(*) FROM (SELECT id FROM documents GROUP BY id HAVING count(*) > 1)"}
+      - {name: documents_id_format, type: sql, mustBe: 0, query: "SELECT count(*) FROM documents WHERE NOT regexp_full_match(id, 'DOC-[A-Z]+-[0-9]{2,}')",
+         sample: "SELECT id, title FROM documents WHERE NOT regexp_full_match(id, 'DOC-[A-Z]+-[0-9]{2,}')"}
+      - {name: documents_fields_not_blank, type: sql, mustBe: 0, query: "SELECT count(*) FROM documents WHERE title IS NULL OR trim(title) = '' OR content IS NULL OR trim(content) = ''"}
+      - {name: documents_min_role_valid, type: sql, mustBe: 0, query: "SELECT count(*) FROM documents WHERE min_role NOT IN ('viewer','analyst','admin') OR min_role IS NULL",
+         sample: "SELECT id, min_role FROM documents WHERE min_role NOT IN ('viewer','analyst','admin') OR min_role IS NULL"}
+      - {name: documents_category_valid, type: sql, mustBe: 0, query: "SELECT count(*) FROM documents WHERE category NOT IN ('credit','order','data','ops','privacy','agent','vendor') OR category IS NULL"}

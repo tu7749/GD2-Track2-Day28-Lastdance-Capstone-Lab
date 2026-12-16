@@ -1,36 +1,74 @@
-# Capstone Day 28 · Trợ lý dữ liệu nội bộ (repo học viên)
+# Capstone Day 28 · Trợ lý dữ liệu nội bộ — bản triển khai
 
-Nhóm 3–6 người dựng lại **toàn bộ** một nền tảng "trợ lý dữ liệu nội bộ" chạy bằng Docker Compose trên laptop, rồi nộp **link repo công khai** lên LMS.
+Nền tảng "trợ lý dữ liệu nội bộ" chạy hoàn toàn bằng Docker Compose (project `vin-day28`, 22 container chạy lâu + 2 container khởi tạo một lần):
+CRM/ERP (Postgres) → Debezium → Kafka → Bronze/Silver/contract/Gold/publish (Delta trên MinIO, Airflow) → agent tiếng Việt
+(FastAPI + LangChain/LangGraph) gọi công cụ qua LiteLLM `/mcp` → 3 MCP server; tài liệu chính sách → embedding cục bộ (vLLM) → Qdrant
+lọc theo vai trò; sandbox chạy Python không mạng; research-agent qua A2A; Prometheus/Grafana/Langfuse.
 
-> Repo này **không chứa code chạy được**. Chỉ có đặc tả, pseudo code, hướng dẫn, bộ test chấp nhận (mô tả) và rubric. Compose, Dockerfile, SQL, Python, YAML cấu hình: nhóm tự viết.
+Đặc tả gốc của bài: [docs/](docs/), [guides/](guides/), [tests/ACCEPTANCE.md](tests/ACCEPTANCE.md). Báo cáo: [submission/REPORT.md](submission/REPORT.md).
 
-## Bài toán
+## Chạy từ máy trống (≤ 10 lệnh)
 
-Một nhà phân phối thiết bị văn phòng cần trợ lý trả lời bằng tiếng Việt về khách hàng, đơn hàng, hạn mức tín dụng và chính sách nội bộ; được phép đề xuất **nâng hạn mức** nhưng chỉ ghi vào ERP sau khi người có quyền duyệt. Mọi câu trả lời phải đi qua dữ liệu thật của hệ thống (CRM/ERP -> CDC -> lakehouse Gold), có phân quyền, có vết (trace) và đo được (metrics).
+Yêu cầu: Docker Desktop/Engine (Compose v2) cấp ≥ 12 GiB RAM, Git Bash (Windows) hoặc bash, GNU make (không có make thì gọi thẳng lệnh trong ngoặc), Python 3.10+.
 
-## Hệ thống cần dựng (22 container, ~9 GiB RAM đo thực tế)
+```bash
+git clone <repo> day28 && cd day28
+printf 'LLM_API_KEY=%s\nLLM_MODEL=anthropic/claude-haiku-5-5\n' "<khóa-của-bạn>" > .llm.env && chmod 600 .llm.env
+make models    # (bash scripts/init-env.sh && docker compose --profile tools run --rm model-fetch) — tải MiniLM 1 lần, sinh .env ngẫu nhiên
+make up        # (bash scripts/up.sh) — build, dựng, seed, đăng ký CDC, tạo virtual key, chờ Gold + Qdrant sẵn sàng
+make test      # (python tests/acceptance/run.py) — 10 case chấp nhận, ghi evidence/test-runs/<thời điểm>.json
+make verify    # (python scripts/verify.py) — tự kiểm CP1..CP6, ghi evidence/cp*.txt
+make status    # (bash scripts/status.sh)
+make stop      # dừng, giữ dữ liệu; `make clean-volumes` để về máy trống
+```
+
+Đổi nhà cung cấp/model: chỉ sửa `LLM_MODEL` trong `.llm.env` theo cú pháp LiteLLM (`openrouter/...`, `openai/gpt-4o-mini`, ...) rồi
+`docker compose --env-file .env --env-file .llm.env up -d litellm agent-api`. `make up` chạy lại nhiều lần không hỏng (idempotent).
+
+## Bảng cổng (chỉ bind 127.0.0.1)
+
+| Cổng | Service | Ghi chú |
+|---|---|---|
+| 28101 | agent-api | `/auth/login`, `/chat`, `/chat/resume`, `/threads/{id}`, `/tools/call`, `/metrics` |
+| 28102 | airflow (webserver) | DAG `day28_cdc_pipeline` (mỗi phút), `day28_docs_pipeline` |
+| 28103 / 28104 | minio API / console | bucket `lake`, `artifacts`, `langfuse` |
+| 28105 | grafana | dashboard "Day28 platform" (22 panel) |
+| 28106 | prometheus | 10 target, SLO rule + alert |
+| 28107 | qdrant | bắt buộc `api-key` |
+| 28108 | litellm | alias `llm`, `embed`; `/mcp/`; virtual key có ngân sách |
+| 28109 | langfuse-web | trace `agent-chat` + LiteLLM |
+| 28111 | research-agent | A2A: card công khai, gửi task cần Bearer |
+| 28112 / 28113 / 28114 | mcp-data / mcp-knowledge / mcp-actions | Streamable HTTP `/mcp`, bắt buộc JWT |
+| 28115 | connect (Debezium) | connector `day28-cdc` |
+| 28116 | pipeline API | `/steps/*`, `/publication`, `/facts/{id}`, `/lineage/events` (Bearer) |
+
+Không publish cổng: postgres, kafka, vllm-embedding (mạng `models` internal), sandbox-runner (mạng `sandbox-net` internal), clickhouse, redis, langfuse-worker, airflow-scheduler.
+
+## Bố cục mã
 
 ```
-Postgres(CRM,ERP) --Debezium--> Kafka --> Bronze -> Silver -> [contract] -> Gold -> publish   (Delta trên MinIO, Airflow điều phối)
-Tài liệu chính sách --> embed (LiteLLM -> vLLM embedding) --> Qdrant (lọc theo vai trò)
-Agent API (FastAPI + LangChain/LangGraph, nhớ hội thoại trong Postgres, duyệt người trước khi ghi)
-   -> LiteLLM gateway (alias `llm` -> nhà cung cấp mô hình của nhóm: OpenRouter, OpenAI, Anthropic...) -> 3 MCP server (data / knowledge / actions) -> Postgres, Gold, Qdrant
-   -> sandbox-runner (chạy Python lạ, không mạng) ; research-agent (A2A)
-Prometheus + Grafana (SLO) ; Langfuse (+ClickHouse, Redis) trace
+docker-compose.yml          toàn bộ service, mem_limit, healthcheck, 5 mạng
+Makefile, scripts/          init-env, up, litellm-keys, status, verify.py, gen_dashboard.py
+infra/                      postgres init SQL, debezium connector, litellm config, prometheus (+SLO), grafana, clickhouse
+datagen/                    sinh dữ liệu CRM/ERP xác định theo seed + 45 tài liệu chính sách (có 1 tài liệu "độc" để thử injection)
+contracts/silver.yaml       data contract (28 check)
+airflow/dags/               2 DAG
+services/pipeline           Bronze/Silver/contract/Gold/publish/docs embed (deltalake + DuckDB), OpenLineage
+services/mcp                mcp-data / mcp-knowledge / mcp-actions (1 image, chọn module bằng MCP_MODULE)
+services/agent              agent-api (LangChain create_agent + LangGraph Postgres checkpoint + HITL)
+services/research           research-agent A2A
+services/sandbox            sandbox-runner (Docker SDK, container dùng một lần, không mạng)
+tests/acceptance/run.py     10 case chấp nhận (chỉ thư viện chuẩn)
+evidence/                   đầu ra thật CP1..CP7 và các lần make test
 ```
 
-![Tổng quan kiến trúc](assets/diagrams/overview.png)
+## Vai trò
 
-## Đọc theo thứ tự
+Nhóm 1 người — xem [TEAM.md](TEAM.md). Một thành viên đảm nhận mọi vai (Platform, Data, Gateway/Tools, Agent, Observability, Báo cáo).
+Có sử dụng trợ lý AI (Claude Code) — khai báo chi tiết ở mục 12 của [submission/REPORT.md](submission/REPORT.md).
 
-1. [guides/00-SETUP-LAPTOP.md](guides/00-SETUP-LAPTOP.md) : máy, Docker, API key mô hình của nhóm, chia vai
-2. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/SERVICES.md](docs/SERVICES.md) : kiến trúc, danh sách service, cổng, phiên bản
-3. [docs/DATA-SPEC.md](docs/DATA-SPEC.md), [docs/API-SPEC.md](docs/API-SPEC.md) : dữ liệu và hợp đồng API
-4. [guides/PHASES.md](guides/PHASES.md) : 7 chặng với checkpoint tự kiểm
-5. [pseudocode/](pseudocode/) : thuật toán từng thành phần (không phải code để chép)
-6. [tests/ACCEPTANCE.md](tests/ACCEPTANCE.md) : 10 case chấp nhận + cách giảng viên chấm
-7. [RUBRIC.md](RUBRIC.md), [SUBMISSION.md](SUBMISSION.md), [TROUBLESHOOTING.md](TROUBLESHOOTING.md)
+## An toàn
 
-## Quy trình làm việc
-
-Một người tạo repo công khai của nhóm từ repo này (Use this template / fork), mời các bạn còn lại. Mỗi vai một nhánh, hợp nhất bằng Pull Request có review chéo (lịch sử commit là bằng chứng đóng góp). Điền [TEAM.md](TEAM.md). Không commit bí mật (`.env`, khóa mô hình): repo công khai, lộ khóa là bị trừ điểm nặng và khóa bị thu hồi.
+`.env`, `.llm.env`, `.work/` (khóa Qdrant cho Prometheus), `volumes/`, `models/` đều nằm trong `.gitignore`. Không có khóa nào trong image,
+log hay trace (logger có bộ lọc che khóa; Langfuse SDK bật `mask`). Trước khi đẩy repo: `git status --ignored` và
+`grep -rIE "sk-|BEGIN (RSA|PRIVATE)" --exclude-dir=.git .` phải không ra khóa thật.

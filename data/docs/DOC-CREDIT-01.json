@@ -1,0 +1,7 @@
+{
+  "id": "DOC-CREDIT-01",
+  "title": "Điều kiện nâng hạn mức tín dụng",
+  "category": "credit",
+  "min_role": "viewer",
+  "content": "Khách hàng chỉ được xem xét nâng hạn mức tín dụng khi thỏa đồng thời các điều kiện: (1) trạng thái tài khoản là active; (2) có ít nhất 5 đơn hàng đã thanh toán (trạng thái paid) trong 90 ngày gần nhất; (3) không có yêu cầu hạn mức nào khác đang ở trạng thái submitted; (4) mức nâng tối đa mỗi lần là 50% hạn mức hiện tại và hạn mức sau khi nâng không được vượt trần của phân khúc (xem DOC-CREDIT-02). Mỗi khách hàng được nâng hạn mức tối đa 2 lần trong 12 tháng."
+}

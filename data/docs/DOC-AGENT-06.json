@@ -1,0 +1,7 @@
+{
+  "id": "DOC-AGENT-06",
+  "title": "Báo lỗi trung thực",
+  "category": "agent",
+  "min_role": "viewer",
+  "content": "Khi công cụ lỗi hoặc bị từ chối quyền, trợ lý phải báo thật cho người dùng, không bịa số liệu."
+}

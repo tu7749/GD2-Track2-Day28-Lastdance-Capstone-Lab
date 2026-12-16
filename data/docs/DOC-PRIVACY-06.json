@@ -1,0 +1,7 @@
+{
+  "id": "DOC-PRIVACY-06",
+  "title": "Quản lý bí mật và khóa",
+  "category": "privacy",
+  "min_role": "admin",
+  "content": "Khóa API và mật khẩu chỉ lưu trong kho bí mật, quay vòng mỗi 90 ngày, tuyệt đối không đưa vào mã nguồn hay log."
+}

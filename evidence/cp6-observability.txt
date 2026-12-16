@@ -1,0 +1,10 @@
+# cp6-observability — 2026-12-16 14:51:55+0700
+[PASS] Prometheus targets up 10/10 :: [('agent-api', 'up'), ('litellm', 'up'), ('mcp-actions', 'up'), ('mcp-data', 'up'), ('mcp-knowledge', 'up'), ('pipeline', 'up'), ('prometheus', 'up'), ('qdrant', 'up'), ('research-agent', 'up'), ('sandbox-runner', 'up')]
+[PASS] SLO rule đã nạp :: ['AgentAvailabilityLow', 'AgentLatencyHigh', 'PipelineStalled', 'PipelineErrors', 'ScrapeDown', 'day28:agent_chats:rate1h', 'day28:agent_availability:ratio_1h', 'day28:agent_latency_p95:5m', 'day28:agent_chats:count5m', 'day28:litellm_latency_p95:5m', 'day28:pipeline_bronze_ok:15m']
+alert đang có: []
+[PASS] Grafana dashboard >= 12 panel :: 22 panel
+[PASS] panel có dữ liệu :: 17/22 có dữ liệu; trống: ['Tỷ lệ chat thành công 1h (SLO 99%)', 'Lượt chat theo kết quả (/phút)', 'Gọi công cụ theo tên (/phút)', 'Tác vụ A2A theo kết quả (/10 phút)', 'Yêu cầu hạn mức ghi qua mcp-actions']
+[FAIL] Langfuse có trace agent-chat :: []
+[PASS] Langfuse có trace từ LiteLLM :: ['litellm-acompletion', 'litellm-aembedding', 'litellm-call_mcp_tool']
+
+KẾT QUẢ: 1 mục rớt

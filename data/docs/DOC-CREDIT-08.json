@@ -1,0 +1,7 @@
+{
+  "id": "DOC-CREDIT-08",
+  "title": "Tạm khóa hạn mức khi quá hạn thanh toán",
+  "category": "credit",
+  "min_role": "viewer",
+  "content": "Khách hàng có hóa đơn quá hạn trên 30 ngày sẽ bị chuyển trạng thái paused và tạm khóa hạn mức cho đến khi thanh toán đủ. Khách ở trạng thái paused hoặc pending không được nâng hạn mức."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "DOC-VENDOR-03",
+  "title": "Thanh toán cho nhà cung cấp",
+  "category": "vendor",
+  "min_role": "viewer",
+  "content": "Thanh toán nhà cung cấp trong 45 ngày kể từ khi nhận đủ hóa đơn và biên bản giao hàng."
+}

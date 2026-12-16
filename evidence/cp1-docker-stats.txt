@@ -1,0 +1,51 @@
+# docker stats --no-stream (project vin-day28) — 2026-12-15 22:10:12+0700
+Docker 29.9.2 | Docker Desktop x86_64 | NCPU=12 | MemTotal=12195737600 | runtime=runc
+NAME                            MEM USAGE / LIMIT     CPU %
+vin-day28-pipeline-1            222.4MiB / 2GiB       8.27%
+vin-day28-mcp-actions-1         56.31MiB / 384MiB     0.12%
+vin-day28-mcp-knowledge-1       56.39MiB / 384MiB     3.34%
+vin-day28-mcp-data-1            61.31MiB / 384MiB     0.13%
+vin-day28-airflow-scheduler-1   492.5MiB / 1.758GiB   1.47%
+vin-day28-vllm-embedding-1      3.073GiB / 5GiB       1.07%
+vin-day28-prometheus-1          82.2MiB / 512MiB      1.02%
+vin-day28-clickhouse-1          349.2MiB / 2GiB       3.94%
+vin-day28-grafana-1             221.8MiB / 512MiB     0.17%
+vin-day28-langfuse-web-1        750.1MiB / 3GiB       0.90%
+vin-day28-langfuse-worker-1     316MiB / 1.5GiB       0.59%
+vin-day28-sandbox-runner-1      23.18MiB / 384MiB     4.01%
+vin-day28-litellm-1             1.067GiB / 2GiB       0.16%
+vin-day28-agent-api-1           57.89MiB / 512MiB     0.14%
+vin-day28-connect-1             445.6MiB / 1.27GiB    0.72%
+vin-day28-airflow-1             352.3MiB / 1.758GiB   0.14%
+vin-day28-redis-1               21.16MiB / 256MiB     3.18%
+vin-day28-research-agent-1      20.31MiB / 384MiB     3.64%
+vin-day28-postgres-1            206MiB / 1GiB         0.64%
+vin-day28-qdrant-1              64.48MiB / 1GiB       0.58%
+vin-day28-kafka-1               318MiB / 1.172GiB     1.20%
+vin-day28-minio-1               360.8MiB / 800MiB     0.05%
+
+SERVICE             STATUS                        PORTS
+agent-api           Up 31 minutes (healthy)       127.0.0.1:28101->8000/tcp
+airflow             Up 31 minutes (healthy)       127.0.0.1:28102->8080/tcp
+airflow-scheduler   Up 10 minutes (healthy)       8080/tcp
+clickhouse          Up 21 minutes (healthy)       8123/tcp, 9000/tcp, 9009/tcp
+connect             Up 31 minutes (healthy)       127.0.0.1:28115->8083/tcp
+grafana             Up About a minute (healthy)   127.0.0.1:28105->3000/tcp
+kafka               Up 32 minutes (healthy)       9092/tcp
+langfuse-web        Up 20 minutes (healthy)       127.0.0.1:28109->3000/tcp
+langfuse-worker     Up 20 minutes (healthy)       3030/tcp
+litellm             Up About a minute (healthy)   127.0.0.1:28108->4000/tcp
+mcp-actions         Up 7 minutes (healthy)        127.0.0.1:28114->8000/tcp
+mcp-data            Up 7 minutes (healthy)        127.0.0.1:28112->8000/tcp
+mcp-knowledge       Up 7 minutes (healthy)        127.0.0.1:28113->8000/tcp
+minio               Up 32 minutes (healthy)       127.0.0.1:28103->9000/tcp, 127.0.0.1:28104->9001/tcp
+minio-init          Exited (0) 6 minutes ago      
+pipeline            Up 6 minutes (healthy)        127.0.0.1:28116->8000/tcp
+postgres            Up 32 minutes (healthy)       5432/tcp
+prometheus          Up 21 minutes (healthy)       127.0.0.1:28106->9090/tcp
+qdrant              Up 32 minutes (healthy)       127.0.0.1:28107->6333/tcp
+redis               Up 31 minutes (healthy)       6379/tcp
+register-cdc        Exited (0) 21 minutes ago     
+research-agent      Up 31 minutes (healthy)       127.0.0.1:28111->8000/tcp
+sandbox-runner      Up 31 minutes (healthy)       8000/tcp
+vllm-embedding      Up 10 minutes (healthy)       

@@ -1,0 +1,7 @@
+{
+  "id": "DOC-PRIVACY-02",
+  "title": "Phân quyền truy cập dữ liệu",
+  "category": "privacy",
+  "min_role": "viewer",
+  "content": "Viewer chỉ xem CRM và số liệu tổng hợp Gold; analyst xem thêm ERP (đơn hàng, yêu cầu hạn mức) và được tạo đề xuất; admin toàn quyền."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "DOC-OPS-05",
+  "title": "Mục tiêu SLO của trợ lý dữ liệu",
+  "category": "ops",
+  "min_role": "viewer",
+  "content": "Trợ lý dữ liệu cam kết tỷ lệ thành công 99% theo giờ và độ trễ p95 dưới 20 giây."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "DOC-ORDER-03",
+  "title": "Giá trị đơn hàng tối thiểu",
+  "category": "order",
+  "min_role": "viewer",
+  "content": "Giá trị đơn tối thiểu là 1.000.000 VND. Đơn từ 500.000.000 VND trở lên phải đính kèm hợp đồng mua bán."
+}

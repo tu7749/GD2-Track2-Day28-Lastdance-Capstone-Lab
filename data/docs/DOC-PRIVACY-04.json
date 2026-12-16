@@ -1,0 +1,7 @@
+{
+  "id": "DOC-PRIVACY-04",
+  "title": "Che dữ liệu khi xuất báo cáo",
+  "category": "privacy",
+  "min_role": "analyst",
+  "content": "Khi xuất báo cáo ra ngoài, analyst phải che mã số thuế và số điện thoại, chỉ giữ 3 ký tự cuối."
+}

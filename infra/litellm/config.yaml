@@ -1,0 +1,52 @@
+# LiteLLM gateway. Khóa & tên model lấy từ biến môi trường (.llm.env), KHÔNG ghi trong file này.
+model_list:
+  - model_name: llm                     # alias duy nhất cho LLM; đổi nhà cung cấp bằng LLM_MODEL (vd openrouter/..., openai/gpt-4o-mini)
+    litellm_params:
+      model: os.environ/LLM_MODEL
+      api_key: os.environ/LLM_API_KEY
+      timeout: 120
+      num_retries: 2
+  - model_name: embed                   # embedding cục bộ (vllm-embedding), 384 chiều, chi phí 0
+    litellm_params:
+      model: hosted_vllm/embed
+      api_base: http://vllm-embedding:8000/v1
+      api_key: "local-no-key"
+      timeout: 120
+    model_info:
+      mode: embedding
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+
+litellm_settings:
+  drop_params: true
+  callbacks: ["prometheus"]
+  success_callback: ["langfuse"]
+  failure_callback: ["langfuse"]
+  redact_user_api_key_info: true
+  # v1.111 mặc định đòi master key cho /metrics -> Prometheus bị 401. Metrics không chứa khóa (đã redact),
+  # cổng 28108 chỉ bind 127.0.0.1; không đưa master key cho Prometheus (nguyên tắc quyền tối thiểu).
+  require_auth_for_metrics_endpoint: false
+  turn_off_message_logging: false
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+  store_model_in_db: false
+  disable_spend_logs: false
+  proxy_batch_write_at: 10
+
+# 3 MCP server sau MỘT endpoint /mcp. JWT người dùng được client gửi qua header x-mcp-<server>-authorization,
+# LiteLLM chuyển tiếp thành Authorization tới đúng server; mỗi server tự verify lại JWT.
+mcp_servers:
+  mcp_data:
+    url: http://mcp-data:8000/mcp
+    transport: http
+    description: "CRM/ERP/Gold chỉ đọc"
+  mcp_knowledge:
+    url: http://mcp-knowledge:8000/mcp
+    transport: http
+    description: "Tài liệu chính sách (Qdrant, lọc theo vai trò)"
+  mcp_actions:
+    url: http://mcp-actions:8000/mcp
+    transport: http
+    description: "Ghi có kiểm soát: yêu cầu nâng hạn mức"

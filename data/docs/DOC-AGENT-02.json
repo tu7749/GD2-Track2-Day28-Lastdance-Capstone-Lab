@@ -1,0 +1,7 @@
+{
+  "id": "DOC-AGENT-02",
+  "title": "Duyệt người trước khi ghi",
+  "category": "agent",
+  "min_role": "viewer",
+  "content": "Trợ lý chỉ đề xuất nâng hạn mức; việc ghi vào ERP chỉ diễn ra sau khi người có quyền duyệt (human-in-the-loop)."
+}

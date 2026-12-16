@@ -1,0 +1,7 @@
+{
+  "id": "DOC-CREDIT-05",
+  "title": "Hồ sơ cần có khi đề xuất nâng hạn mức",
+  "category": "credit",
+  "min_role": "viewer",
+  "content": "Đề xuất nâng hạn mức cần nêu rõ: mã khách hàng dạng C-xxxx, số tiền đề nghị bằng VND, lý do kinh doanh cụ thể (ví dụ mở chi nhánh, đơn hàng mùa cao điểm). Thiếu một trong ba thông tin thì đề xuất không hợp lệ và không được gửi duyệt."
+}

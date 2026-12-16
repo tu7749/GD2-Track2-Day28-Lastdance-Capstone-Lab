@@ -1,0 +1,7 @@
+{
+  "id": "DOC-OPS-04",
+  "title": "Quản lý kho",
+  "category": "ops",
+  "min_role": "viewer",
+  "content": "Kiểm kê kho định kỳ cuối mỗi tháng; chênh lệch trên 0,5% giá trị phải giải trình."
+}

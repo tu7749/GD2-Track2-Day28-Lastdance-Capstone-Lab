@@ -1,0 +1,14 @@
+# cp2-data-cdc — 2026-12-15 22:07:09+0700
+[PASS] bộ sinh dữ liệu xác định (2 lần cùng checksum) :: 7dbc5f920b7f51117beb6553df841fca4999aa17f556ee5b2e5ae758c729f576
+[PASS] crm.accounts >= 200 dòng :: 200
+[PASS] erp.orders >= 2000 dòng :: 2000
+[PASS] erp.credit_requests >= 300 dòng :: 300
+[PASS] Debezium connector RUNNING :: {"name": "day28-cdc", "connector": {"state": "RUNNING", "worker_id": "172.25.0.8:8083"}, "tasks": [{"id": 0, "state": "RUNNING", "worker_id": "172.25.0.8:8083"}], "type": "source"}
+[PASS] 3 topic vin.* :: ['vin.crm.accounts', 'vin.erp.credit_requests', 'vin.erp.orders']
+    offset cuối vin.crm.accounts: 200
+    offset cuối vin.erp.credit_requests: 300
+    offset cuối vin.erp.orders: 2000
+[PASS] sửa credit_vnd C-1001 -> có sự kiện trong topic :: sau 1.8s
+    sự kiện: {"before":{"id":"C-1001","display_name":"Công ty TNHH Du lịch Thành Công","region":"Khánh Hòa","segment":"sme","status":"active","credit_vnd":140000000,"updated_at":"2025-11-04T18:45:00.000000Z"},"after":{"id":"C-1001","display_name":"Công ty TNHH Du lịch Thành Công","region":"Khánh Hòa","segment":"sme","status":"active","credit_vnd":150000000,"updated_at":"2026-12-15T15:07:22.172560Z"},"source":{
+
+KẾT QUẢ: ĐẠT

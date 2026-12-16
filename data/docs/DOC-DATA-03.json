@@ -1,0 +1,7 @@
+{
+  "id": "DOC-DATA-03",
+  "title": "Data contract trên tầng Silver",
+  "category": "data",
+  "min_role": "viewer",
+  "content": "Trước khi công bố Gold, dữ liệu Silver phải qua tối thiểu 15 kiểm tra: khóa duy nhất, chuỗi không rỗng, miền giá trị, số không âm, trần hạn mức theo phân khúc, khóa ngoại tồn tại. Vi phạm thì dừng công bố và ghi quarantine."
+}

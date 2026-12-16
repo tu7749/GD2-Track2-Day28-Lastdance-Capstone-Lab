@@ -1,0 +1,54 @@
+groups:
+  - name: day28-slo-recording
+    interval: 30s
+    rules:
+      - record: day28:agent_chats:rate1h
+        expr: sum(increase(day28_agent_chats_total[1h]))
+      - record: day28:agent_availability:ratio_1h
+        # thành công = done + approval_required; lỗi = error
+        expr: |
+          sum(increase(day28_agent_chats_total{outcome=~"done|approval_required"}[1h]))
+          / clamp_min(sum(increase(day28_agent_chats_total[1h])), 1)
+      - record: day28:agent_latency_p95:5m
+        expr: histogram_quantile(0.95, sum by (le) (rate(day28_agent_chat_seconds_bucket[5m])))
+      - record: day28:agent_chats:count5m
+        expr: sum(increase(day28_agent_chat_seconds_count[5m]))
+      - record: day28:litellm_latency_p95:5m
+        expr: histogram_quantile(0.95, sum by (le) (rate(litellm_request_total_latency_metric_bucket[5m])))
+      - record: day28:pipeline_bronze_ok:15m
+        expr: sum(increase(day28_pipeline_steps_total{step="bronze",outcome="ok"}[15m]))
+
+  - name: day28-slo-alerts
+    rules:
+      - alert: AgentAvailabilityLow
+        # chỉ cảnh báo khi đủ lưu lượng (>= 10 chat/giờ) -> không báo sai lúc nhàn rỗi
+        expr: day28:agent_availability:ratio_1h < 0.99 and day28:agent_chats:rate1h >= 10
+        for: 5m
+        labels: {severity: page}
+        annotations:
+          summary: "Tỷ lệ chat thành công 1h < 99% ({{ $value | humanizePercentage }})"
+      - alert: AgentLatencyHigh
+        expr: day28:agent_latency_p95:5m > 20 and day28:agent_chats:count5m >= 5
+        for: 5m
+        labels: {severity: ticket}
+        annotations:
+          summary: "p95 độ trễ chat 5 phút > 20s ({{ $value | humanizeDuration }})"
+      - alert: PipelineStalled
+        # nhịp tim của Airflow: bước bronze chạy mỗi phút; 15 phút không có lần ok nào = Airflow/pipeline dừng.
+        # (KHÔNG dùng "thời gian từ lần publish cuối": Gold chỉ đổi khi nguồn đổi, lúc nhàn rỗi sẽ báo sai)
+        expr: (day28:pipeline_bronze_ok:15m < 1) or absent(day28_pipeline_steps_total{step="bronze",outcome="ok"})
+        for: 2m
+        labels: {severity: page}
+        annotations:
+          summary: "Pipeline không có nhịp bronze thành công trong 15 phút"
+      - alert: PipelineErrors
+        expr: sum by (step) (increase(day28_pipeline_steps_total{outcome=~"error|failed"}[10m])) > 0
+        labels: {severity: ticket}
+        annotations:
+          summary: "Bước {{ $labels.step }} lỗi/vi phạm contract trong 10 phút"
+      - alert: ScrapeDown
+        expr: up == 0
+        for: 1m
+        labels: {severity: page}
+        annotations:
+          summary: "Target {{ $labels.job }} không scrape được"

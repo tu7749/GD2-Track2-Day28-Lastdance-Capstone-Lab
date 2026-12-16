@@ -1,0 +1,7 @@
+{
+  "id": "DOC-OPS-06",
+  "title": "Thay đổi cấu hình hệ thống",
+  "category": "ops",
+  "min_role": "admin",
+  "content": "Mọi thay đổi cấu hình production phải qua pull request có review của admin và ghi nhật ký thay đổi."
+}

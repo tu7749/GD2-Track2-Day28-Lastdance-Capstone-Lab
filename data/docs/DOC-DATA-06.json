@@ -1,0 +1,7 @@
+{
+  "id": "DOC-DATA-06",
+  "title": "Lưu trữ và xóa dữ liệu",
+  "category": "data",
+  "min_role": "viewer",
+  "content": "Khách hàng bị xóa ở nguồn sẽ bị xóa khỏi Silver và Gold ở lần chạy kế tiếp; tầng Bronze giữ sự kiện thô 365 ngày để kiểm toán."
+}

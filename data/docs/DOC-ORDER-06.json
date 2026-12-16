@@ -1,0 +1,7 @@
+{
+  "id": "DOC-ORDER-06",
+  "title": "Giao hàng và nghiệm thu",
+  "category": "order",
+  "min_role": "viewer",
+  "content": "Giao hàng nội thành trong 48 giờ, liên tỉnh trong 5 ngày làm việc. Khách ký biên bản nghiệm thu khi nhận hàng."
+}

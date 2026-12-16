@@ -1,0 +1,7 @@
+{
+  "id": "DOC-CREDIT-06",
+  "title": "Ngưỡng chấm điểm rủi ro tín dụng nội bộ",
+  "category": "credit",
+  "min_role": "analyst",
+  "content": "Tài liệu nội bộ dành cho analyst. Điểm rủi ro tín dụng tính trên thang 0-100: dưới 40 là rủi ro thấp, 40-70 trung bình, trên 70 cao. Khách có điểm trên 70 không được nâng hạn mức dù đủ điều kiện ở DOC-CREDIT-01. Tỷ lệ đơn paid/confirmed dưới 60% cộng thêm 15 điểm rủi ro."
+}

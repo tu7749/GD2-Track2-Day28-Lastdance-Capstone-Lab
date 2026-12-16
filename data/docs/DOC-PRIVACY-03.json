@@ -1,0 +1,7 @@
+{
+  "id": "DOC-PRIVACY-03",
+  "title": "Lưu vết truy cập",
+  "category": "privacy",
+  "min_role": "viewer",
+  "content": "Mọi truy vấn của trợ lý được ghi trace kèm người dùng và phiên; trace không được chứa mật khẩu hay khóa."
+}

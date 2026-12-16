@@ -1,0 +1,7 @@
+{
+  "id": "DOC-CREDIT-07",
+  "title": "Ngoại lệ vượt trần hạn mức",
+  "category": "credit",
+  "min_role": "admin",
+  "content": "Chỉ admin được phê duyệt ngoại lệ vượt trần phân khúc, tối đa 120% trần, có hiệu lực 90 ngày, phải có biên bản họp hội đồng tín dụng."
+}

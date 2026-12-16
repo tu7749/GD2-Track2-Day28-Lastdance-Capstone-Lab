@@ -1,0 +1,7 @@
+{
+  "id": "DOC-AGENT-04",
+  "title": "Chạy mã Python trong sandbox",
+  "category": "agent",
+  "min_role": "viewer",
+  "content": "Mã Python do trợ lý chạy được thực thi trong container tạm không có mạng, hệ thống tệp chỉ đọc, giới hạn 10 giây."
+}

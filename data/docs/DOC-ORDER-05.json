@@ -1,0 +1,7 @@
+{
+  "id": "DOC-ORDER-05",
+  "title": "Thời hạn thanh toán",
+  "category": "order",
+  "min_role": "viewer",
+  "content": "Thời hạn thanh toán chuẩn là 30 ngày kể từ ngày xác nhận đơn; khách enterprise được 45 ngày."
+}

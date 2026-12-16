@@ -1,0 +1,8 @@
+# cp6-alert-drill — 2026-12-16 14:52:12+0700
+trước: ScrapeDown=[]
+[PASS] tắt pipeline -> ScrapeDown{job=pipeline} firing :: sau 80s: [{'labels': {'alertname': 'ScrapeDown', 'instance': 'pipeline:8000', 'job': 'pipeline', 'severity': 'page'}, 'annotations': {'summary': 'Target pipeline không scrape được'}, 'state': 'firing', 'activeAt': '2026-12-16T07:52:24.611029676Z', 'value': '0e+00'}]
+[PASS] PipelineStalled chuyển pending/firing :: sau 80s: ['pending']
+[PASS] bật lại -> ScrapeDown hết :: sau 20s
+[PASS] bật lại -> PipelineStalled hết :: sau 20s
+
+KẾT QUẢ: ĐẠT

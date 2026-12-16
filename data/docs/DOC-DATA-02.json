@@ -1,0 +1,7 @@
+{
+  "id": "DOC-DATA-02",
+  "title": "Phiên bản Gold và manifest công bố",
+  "category": "data",
+  "min_role": "viewer",
+  "content": "Mỗi lần ghi Gold tạo một phiên bản Delta mới. Chỉ phiên bản ghi trong manifests/latest.json mới được coi là đã công bố. Câu trả lời dùng số liệu Gold phải nêu gold_version."
+}

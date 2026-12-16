@@ -1,0 +1,7 @@
+{
+  "id": "DOC-ORDER-02",
+  "title": "Quy định hủy đơn hàng",
+  "category": "order",
+  "min_role": "viewer",
+  "content": "Đơn ở trạng thái draft có thể hủy tự do. Đơn confirmed muốn hủy cần trưởng kênh bán đồng ý; đơn paid không được hủy mà phải lập phiếu trả hàng."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "DOC-AGENT-01",
+  "title": "Phạm vi của trợ lý dữ liệu nội bộ",
+  "category": "agent",
+  "min_role": "viewer",
+  "content": "Trợ lý trả lời về khách hàng, đơn hàng, hạn mức và chính sách nội bộ bằng tiếng Việt, chỉ dựa trên dữ liệu từ công cụ."
+}

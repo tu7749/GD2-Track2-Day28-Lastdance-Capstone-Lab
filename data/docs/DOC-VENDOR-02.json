@@ -1,0 +1,7 @@
+{
+  "id": "DOC-VENDOR-02",
+  "title": "Đánh giá nhà cung cấp định kỳ",
+  "category": "vendor",
+  "min_role": "viewer",
+  "content": "Đánh giá nhà cung cấp mỗi 6 tháng theo chất lượng, tiến độ giao hàng và giá; điểm dưới 60/100 bị đưa vào danh sách theo dõi."
+}

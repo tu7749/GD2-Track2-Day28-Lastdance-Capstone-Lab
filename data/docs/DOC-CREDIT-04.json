@@ -1,0 +1,7 @@
+{
+  "id": "DOC-CREDIT-04",
+  "title": "Idempotency khi ghi yêu cầu hạn mức vào ERP",
+  "category": "credit",
+  "min_role": "viewer",
+  "content": "Mọi thao tác ghi yêu cầu hạn mức phải kèm idempotency_key dài 8-80 ký tự. Gửi lại cùng một yêu cầu (cùng khóa) phải trả về đúng mã yêu cầu R-<số> đã tạo trước đó và không tạo bản ghi mới (idempotent_replay = true). Khóa được suy ra ổn định từ ý định (khách, số tiền, lý do, hội thoại), không phụ thuộc số lần gọi. Số tiền đề xuất phải lớn hơn 0 và không vượt 5.000.000.000 VND cho một yêu cầu."
+}

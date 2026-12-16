@@ -1,0 +1,7 @@
+{
+  "id": "DOC-AGENT-05",
+  "title": "Research agent",
+  "category": "agent",
+  "min_role": "viewer",
+  "content": "Research agent chỉ tra cứu tài liệu chính sách và tổng hợp có trích dẫn, không bao giờ tạo hay sửa dữ liệu."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "DOC-VENDOR-05",
+  "title": "Nhà cung cấp mực in và giấy",
+  "category": "vendor",
+  "min_role": "viewer",
+  "content": "Mực in và giấy được mua từ tối thiểu 2 nhà cung cấp để tránh phụ thuộc một nguồn."
+}

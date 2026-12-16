@@ -1,0 +1,10 @@
+.git
+.work
+models
+volumes
+evidence
+submission
+*.env
+.env*
+**/__pycache__
+assets

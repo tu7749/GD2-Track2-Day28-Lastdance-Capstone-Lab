@@ -1,0 +1,7 @@
+{
+  "id": "DOC-ORDER-04",
+  "title": "Chiết khấu theo khối lượng",
+  "category": "order",
+  "min_role": "viewer",
+  "content": "Đơn trên 100 triệu VND được chiết khấu 3%, trên 500 triệu VND chiết khấu 5%. Chiết khấu không cộng dồn với khuyến mãi theo mùa."
+}

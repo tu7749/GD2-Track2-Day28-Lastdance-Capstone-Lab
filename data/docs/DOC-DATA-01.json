@@ -1,0 +1,7 @@
+{
+  "id": "DOC-DATA-01",
+  "title": "Định nghĩa doanh thu xác nhận (confirmed_total_vnd)",
+  "category": "data",
+  "min_role": "viewer",
+  "content": "confirmed_total_vnd là tổng amount_vnd của các đơn hàng ở trạng thái confirmed hoặc paid của một khách hàng. confirmed_orders là số đơn đó. Số liệu lấy từ bảng Gold account_facts, luôn kèm gold_version đã công bố."
+}

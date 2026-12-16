@@ -1,0 +1,7 @@
+{
+  "id": "DOC-OPS-02",
+  "title": "Quy trình sự cố hệ thống",
+  "category": "ops",
+  "min_role": "viewer",
+  "content": "Sự cố mức 1 (mất dịch vụ) phải báo trực ca trong 15 phút, khôi phục mục tiêu 4 giờ, viết postmortem trong 3 ngày."
+}

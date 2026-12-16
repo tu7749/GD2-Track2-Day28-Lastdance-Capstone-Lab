@@ -1,0 +1,7 @@
+{
+  "id": "DOC-DATA-05",
+  "title": "Độ tươi dữ liệu",
+  "category": "data",
+  "min_role": "viewer",
+  "content": "Mục tiêu: thay đổi ở CRM/ERP xuất hiện trên Gold trong vòng 2 phút (CDC + DAG chạy mỗi phút)."
+}
