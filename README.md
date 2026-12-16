@@ -9,7 +9,7 @@ lọc theo vai trò; sandbox chạy Python không mạng; research-agent qua A2A
 
 ## Chạy từ máy trống (≤ 10 lệnh)
 
-Yêu cầu: Docker Desktop/Engine (Compose v2) cấp ≥ 12 GiB RAM, Git Bash (Windows) hoặc bash, GNU make (không có make thì gọi thẳng lệnh trong ngoặc), Python 3.10+.
+Yêu cầu: Docker Desktop/Engine (Compose v2) cấp ≥ 12 GiB RAM (nên tắt các dự án Docker khác), Git Bash (Windows) hoặc bash, GNU make (không có make thì gọi thẳng lệnh trong ngoặc), Python 3.10+.
 
 ```bash
 git clone <repo> day28 && cd day28

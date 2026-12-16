@@ -4,8 +4,8 @@ Nhóm 2 người: **Nguyễn Đăng Doanh (2A202603597)** — bản triển khai
 
 Các số đo ở mục 2–9 thuộc lần chạy của Nguyễn Đăng Doanh (2A202603597), tác giả bản triển khai trong commit `2f7d4a8`. Đầu ra gốc nằm trong `evidence/`. Kết quả rà soát trên máy của Tú và lần kiểm lại toàn bộ trên máy Windows của Doanh (tối 16/12, `evidence/recheck/`, `evidence/cp7-make-up-clean.txt`) nằm ở mục 10. Lượt chạy với LLM thật (tối 16/12, trên máy của Doanh) nằm trong `evidence/final/` và `evidence/test-runs/`. Mục 11–12 ghi nguồn đóng góp và việc sử dụng AI.
 
-> **Trạng thái (16/12/2026, 23:10):** hệ chạy đủ từ dữ liệu tới agent với LLM thật (`openrouter/anthropic/claude-haiku-5.5`).
-> `make test` đạt **10/10 ba lần liên tiếp** trên mã cuối (mục 4.2); CP1, CP4, CP6 chạy lại với LLM đều đạt (`evidence/final/`).
+> **Trạng thái (17/12/2026, 00:20):** hệ chạy đủ từ dữ liệu tới agent với LLM thật (`openrouter/anthropic/claude-haiku-5.5`).
+> Clone mới từ GitHub, dựng từ volume trống bằng `make up` rồi `make test` đạt **10/10 ba lần liên tiếp** (`evidence/final/cp7-clean-clone.txt`, mục 4.2); CP1, CP4, CP6 chạy lại với LLM đều đạt (`evidence/final/`).
 > Các lượt rớt trước đó vẫn giữ trong `evidence/test-runs/` và được giải thích ở mục 4.2 và 9.
 > Những phần ghi "thiếu khóa LLM" trong `evidence/*.txt` và `evidence/recheck/` là kết quả của các lượt trước khi có khóa.
 
@@ -91,13 +91,22 @@ Khác biệt so với đặc tả và lý do:
 | CP6 quan sát | `evidence/cp6-observability.txt`, `evidence/cp6-alert-drill.txt` | Prometheus 10/10 up, rule nạp đủ, 22 panel (17 có dữ liệu khi chưa có chat), trace LiteLLM có; rớt trace `agent-chat` (cần LLM) |
 | **Kiểm lại 16/12 21:43–22:03** (hệ dựng lại từ volume trống) | `evidence/recheck/*.txt`, `evidence/cp7-make-up-clean.txt` | `make up` từ trống EXIT 0 sau 202 s, chạy lại EXIT 0 sau 26 s; CP1 13/14, CP2 7/7, CP3 18/18, CP4 12/13, CP5 10/10 bị chặn, CP6 + diễn tập alert đạt; vẫn chỉ rớt 3 mục cần LLM (chat `llm`, A2A tổng hợp, trace `agent-chat`); log 24h không chứa bí mật |
 | **Chạy với LLM thật 16/12 23:09** (mã cuối) | `evidence/final/*.txt` | CP1 14/14, CP4 13/13, CP6 7/7 — không còn mục rớt: chat `llm` HTTP 200, A2A `TASK_STATE_COMPLETED` có trích [DOC-CREDIT-02], trace `agent-chat` có span công cụ, 21/22 panel có dữ liệu. CP2, CP3, CP5 và diễn tập alert không chạy lại vì lượt này chỉ sửa agent và bộ test |
+| **CP7 từ clone mới 17/12 00:04–00:14** (commit `3610254`) | `evidence/final/cp7-clean-clone.txt` | `git clone` + `.llm.env` + `make up` từ volume trống: EXIT 0 sau 284 s (gồm tải mô hình embedding; image có sẵn cache build), 22/22 healthy, Gold v0 200 khách, Qdrant 53 point; `make test` 10/10 ×3; `make up` chạy lại EXIT 0 sau 26 s |
 
 ### 4.2 `make test` (10 case chấp nhận)
 
 Bộ test (`tests/acceptance/run.py`) có 10 case, sinh tham số ngẫu nhiên mỗi lần (khách, số tiền, n/m…), lấy "sự thật" từ `/tools/call` và SQL rồi so với câu trả lời.
 Cuối mỗi lần kiểm thêm: Langfuse có trace theo `sessionId`, log container đọc được và không chứa khóa. Mỗi lần ghi một file `evidence/test-runs/<thời điểm>.json`.
 
-**Ba lần liên tiếp trên mã cuối** (seed khác nhau, không sửa gì ở giữa):
+**Ba lần liên tiếp trên bản clone mới, dựng từ volume trống** (cùng mã cuối, seed khác nhau):
+
+| Lần | Thời điểm (17/12, +07) | Đạt | Thời gian | Seed | Langfuse | Chi phí LLM | Độ trễ chat p50 / max | File |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 00:08:51 | **10/10** | 105.0 s | 664265200 | 5/5 | $0.0188 | 4.2 / 7.9 s | `20261217T000851.json` |
+| 2 | 00:10:36 | **10/10** | 97.3 s | 964864000 | 5/5 | $0.0190 | 3.6 / 8.8 s | `20261217T001036.json` |
+| 3 | 00:12:14 | **10/10** | 101.2 s | 598202400 | 5/5 | $0.0200 | 4.1 / 12.2 s | `20261217T001214.json` |
+
+**Ba lần liên tiếp trước đó trên hệ đang chạy** (cùng mã cuối, không sửa gì ở giữa):
 
 | Lần | Thời điểm (16/12, +07) | Đạt | Thời gian | Seed | Langfuse | Chi phí LLM | Độ trễ chat p50 / max | File |
 |---|---|---|---|---|---|---|---|---|
@@ -191,7 +200,7 @@ Langfuse SDK bật `mask`; LiteLLM `redact_user_api_key_info: true`. Virtual key
 
 - Embedding: chạy cục bộ trên vLLM, chi phí 0 (LiteLLM `input_cost_per_token: 0`); 62+ bản ghi spend log của key `pipeline` đều 0 USD.
 - LLM (`openrouter/anthropic/claude-haiku-5.5`, $0.10/$0.50 mỗi triệu token vào/ra): **≈ $0.019 cho một lần `make test`** (18 lượt chat), ≈ $0.001 mỗi lượt. LiteLLM ghi chi phí thật do OpenRouter trả về.
-- Tổng sau toàn bộ 11 lần `make test` và các lần thử lẻ (đo lúc 23:07): key `agent-api` $0.2363 / 1.0, `research-agent` $0.0035 / 0.5, `mcp-knowledge` và `pipeline` $0. OpenRouter báo đã dùng $0.2398, khớp với tổng LiteLLM.
+- Tổng sau 11 lần `make test` đầu và các lần thử lẻ (đo lúc 23:07): key `agent-api` $0.2363 / 1.0, `research-agent` $0.0035 / 0.5, `mcp-knowledge` và `pipeline` $0. OpenRouter báo đã dùng $0.2398, khớp với tổng LiteLLM. Sau thêm 3 lần trên bản clone mới, OpenRouter báo tổng $0.2988 cho toàn bộ quá trình.
 - Ước tính trước khi có khóa là $0.036 mỗi lần; số đo thật thấp hơn khoảng một nửa.
 
 ## 9. Lỗi thật đã gặp và cách sửa
@@ -216,6 +225,7 @@ Langfuse SDK bật `mask`; LiteLLM `redact_user_api_key_info: true`. Virtual key
 | 16 | Agent viết "175.000.000 VND (1,75 tỷ)" — sai 10 lần; test vẫn đạt | Prompt cho phép kèm quy đổi "tỷ", mô hình nhỏ đổi sai đơn vị | Prompt cấm quy đổi, chép nguyên số từ công cụ; bộ test kiểm quy đổi sai ở mọi câu trả lời |
 | 17 | Gửi lại yêu cầu cũ: agent nói "đã gọi công cụ" nhưng `tool_calls` rỗng, mã R-… lấy từ trí nhớ | Mô hình thấy kết quả cũ trong hội thoại nên bỏ qua công cụ. Cách sửa đầu tiên (thêm câu nhắc gọi lại) vừa kích hoạt nhầm vừa bị mô hình cãi lại | Nhận diện gửi lại bằng mã khách + số tiền trong lịch sử, rồi ép `tool_choice=create_credit_request` (`ForceResend`); test case 4 bắt buộc có lời gọi |
 | 18 | Chat `llm` trả 401 dù khóa OpenRouter đúng | `.llm.env` lúc đó để `LLM_MODEL=anthropic/...` với khóa OpenRouter → LiteLLM gửi khóa tới sai nhà cung cấp (API Anthropic, bị từ chối) | Đặt `LLM_MODEL=openrouter/anthropic/claude-haiku-5.5` rồi tạo lại litellm/agent-api/research-agent; README ghi rõ tiền tố phải khớp với khóa |
+| 19 | Lần dựng từ clone mới đầu tiên (16/12 23:21) đứng ở bước bật toàn bộ service; `docker ps` cũng treo | Docker Engine treo. **Chưa xác định được nguyên nhân gốc**: lúc kiểm tra, máy ảo Docker dùng 8,5/11,4 GiB RAM và 2,3 GiB swap, có ba dự án khác cùng chạy và một container của dự án khác khởi động lại liên tục | `docker desktop restart` không xong; buộc dừng Docker Desktop, tắt máy ảo WSL rồi bật lại, tạm dừng container bị lỗi. Làm lại từ đầu thì đạt (mục 4.1) |
 
 ## 10. Hạn chế chưa làm / chưa kiểm chứng
 
@@ -236,7 +246,7 @@ Langfuse SDK bật `mask`; LiteLLM `redact_user_api_key_info: true`. Virtual key
 ### Chạy với LLM thật tối 16/12/2026 (máy của Nguyễn Đăng Doanh)
 
 - Khóa OpenRouter do thành viên tự điền vào `.llm.env` (giới hạn $1). Kết quả ở mục 4.2, 7, 8; lỗi #14–#18.
-- Chưa chạy lại `make clean-volumes && make up` sau khi sửa agent. Lần dựng từ trống gần nhất (202 s) dùng mã trước các sửa đổi này; chỉ `services/agent/app.py`, `services/agent/tools.py` và bộ test thay đổi.
+- Đã dựng lại từ clone mới và volume trống với mã cuối (17/12). Lần thử đầu bị Docker Engine treo (lỗi #19). Docker ở máy này chỉ có 11,36 GiB RAM, thấp hơn mức 12 GiB mà hướng dẫn yêu cầu; nên tắt các dự án Docker khác trước khi `make up`.
 - `ForceResend` nhận diện gửi lại bằng regex (mã khách, số tiền, động từ tạo/gửi lại). Nếu người dùng chỉ nói "gửi lại đi" mà không nêu mã khách và số tiền thì không ép gọi công cụ; khi đó chỉ còn lời dặn trong prompt.
 - Kết quả phụ thuộc mô hình: 3 lần 10/10 liên tiếp chưa đủ để nói agent không bao giờ rớt.
 
@@ -267,7 +277,7 @@ Bản triển khai ban đầu khai báo sử dụng **Claude Code (Claude Opus 5
 
 Ở lượt kiểm lại ngày 16/12 của Nguyễn Đăng Doanh, tiếp tục dùng **Claude Code (Claude Opus 5.5)**: rà soát commit bàn giao và phát hiện lỗi #11, chạy `make up` từ trống và toàn bộ `make verify`, sửa lỗi #11–#13, viết `scripts/screenshots.py`, chụp ảnh, quét bí mật và cập nhật README/báo cáo. AI tạo commit và push theo yêu cầu của thành viên; commit đứng tên thành viên (không ghi AI là đồng tác giả), việc dùng AI được khai báo tại mục này. Lượt này chưa dùng khóa LLM.
 
-Ở lượt chạy với LLM thật tối 16/12, thành viên tự điền khóa OpenRouter vào `.llm.env` và yêu cầu **Claude Code (Claude Opus 5.5)** chọn mô hình và chạy phần còn lại. AI đã: chọn `openrouter/anthropic/claude-haiku-5.5`, chạy hệ và bộ test bằng khóa đó, đọc các lượt rớt, sửa agent và bộ test (lỗi #14–#18), chụp lại ảnh, quét bí mật, viết phần cập nhật này, tạo commit và push theo yêu cầu của thành viên. Commit đứng tên thành viên. Các script dùng khóa qua `.llm.env` và không in giá trị khóa ra. Khóa được gửi tới OpenRouter khi gọi mô hình, và một vài lần bị gửi nhầm tới API Anthropic (lỗi #18); khóa không nằm trong repo, log hay ảnh.
+Ở lượt chạy với LLM thật tối 16/12, thành viên tự điền khóa OpenRouter vào `.llm.env` và yêu cầu **Claude Code (Claude Opus 5.5)** chọn mô hình và chạy phần còn lại. AI đã: chọn `openrouter/anthropic/claude-haiku-5.5`, chạy hệ và bộ test bằng khóa đó, đọc các lượt rớt, sửa agent và bộ test (lỗi #14–#18), chụp lại ảnh, dựng và test lại từ clone mới (gồm khởi động lại Docker Desktop khi thành viên đồng ý), quét bí mật, viết phần cập nhật này, tạo commit và push theo yêu cầu của thành viên. Commit đứng tên thành viên. Các script dùng khóa qua `.llm.env` và không in giá trị khóa ra. Khóa được gửi tới OpenRouter khi gọi mô hình, và một vài lần bị gửi nhầm tới API Anthropic (lỗi #18); khóa không nằm trong repo, log hay ảnh.
 
 Ngoài việc hỗ trợ lập trình, **sản phẩm cũng dùng AI khi chạy**: Claude Haiku 5.5 trả lời cho agent và research-agent, MiniLM tạo embedding.
 
