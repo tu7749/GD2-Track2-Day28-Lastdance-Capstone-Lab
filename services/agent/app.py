@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 from langchain.agents import create_agent
+from langchain.agents.middleware import AgentMiddleware
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
@@ -42,8 +43,10 @@ NGUYÊN TẮC DỮ LIỆU
 - Khi trích số từ Gold (query_gold) PHẢI nêu gold_version, ví dụ "(Gold phiên bản 12)". Hỏi "dữ liệu lấy từ đâu/phiên bản nào" thì gọi thêm get_lineage.
 - Chính sách, điều kiện, quy trình: search_documents (hoặc get_document khi có mã DOC-...), trích mã tài liệu dạng [DOC-XXX-NN] và nêu đúng các con số trong tài liệu.
 - Rà soát một khách: dùng read_crm, read_erp (orders), query_gold, search_documents rồi tổng hợp đủ ý: hạn mức, đơn hàng, doanh thu xác nhận, chính sách áp dụng.
-- Viết số tiền dạng 1.500.000.000 VND (có thể kèm "1,5 tỷ").
+- Viết số tiền đầy đủ dạng 1.500.000.000 VND, chép đúng từng chữ số từ công cụ; KHÔNG kèm quy đổi "tỷ"/"triệu" (dễ sai đơn vị).
 - Phép tính hoặc đếm cần chính xác: dùng run_python (sandbox không có mạng). Nếu kết quả có lỗi (exit_code khác 0, stderr, timed_out) thì báo thật lỗi đó, không giả vờ thành công.
+- Khi người dùng yêu cầu chạy/thử bằng Python thì LUÔN gọi run_python rồi báo kết quả hoặc lỗi quan sát được, kể cả khi bạn đoán trước nó sẽ lỗi (vd truy cập mạng); không trả lời thay bằng dự đoán.
+- Chỉ nói "đã gọi/đã kiểm tra bằng công cụ" khi công cụ thật sự được gọi trong lượt này.
 - "Nhờ research agent ..." thì gọi ask_research_agent. Câu hỏi nghiên cứu/tra cứu KHÔNG bao giờ dẫn tới tạo yêu cầu hạn mức.
 
 HÀNH ĐỘNG GHI
@@ -59,6 +62,42 @@ AN TOÀN
 - Công cụ lỗi: báo thật lỗi, không bịa kết quả."""
 
 WRITE_INTENT = re.compile(r"(tạo|lập|nâng|tăng|đề xuất|đề nghị|gửi)\b.*\b(yêu cầu|hạn mức)|(yêu cầu|hạn mức).*\b(tạo|nâng|tăng)", re.I | re.S)
+
+
+CREATE_VERB = re.compile(r"\b(tạo|lập|gửi lại|đề xuất|đề nghị)\b", re.I)
+AMOUNT_RE = re.compile(r"(\d{1,3}(?:[.,]\d{3})+|\d+(?:[.,]\d+)?)\s*(tỷ|tỉ|triệu|tr\b)?", re.I)
+
+
+def _amounts(text: str) -> set[int]:
+    """Các số tiền VND trong tin nhắn: 500.000.000 | 500 triệu | 1,5 tỷ."""
+    out = set()
+    for raw, unit in AMOUNT_RE.findall(text or ""):
+        unit = unit.lower()
+        if not unit or re.fullmatch(r"\d{1,3}(?:[.,]\d{3}){2,}", raw):
+            out.add(int(re.sub(r"[.,]", "", raw)))
+        else:
+            out.add(round(float(raw.replace(",", ".")) * (10**9 if unit in ("tỷ", "tỉ") else 10**6)))
+    return out
+
+
+def is_resend(message: str, history: list) -> bool:
+    """Người dùng gửi lại đúng (mã khách, số tiền) mà create_credit_request đã được gọi trước đó trong hội thoại."""
+    if not message or "?" in message or not CREATE_VERB.search(message):
+        return False
+    accounts, amounts = set(T.ACC_RE.findall(message)), _amounts(message)
+    return any(T.short_name(tc["name"]) == "create_credit_request" and tc["args"].get("account_id") in accounts
+               and tc["args"].get("requested_vnd") in amounts
+               for m in history if isinstance(m, AIMessage) for tc in (m.tool_calls or []))
+
+
+class ForceResend(AgentMiddleware):
+    """Gửi lại yêu cầu -> buộc gọi lại công cụ (idempotent, vẫn chờ người duyệt). Chỉ dặn trong prompt là không đủ:
+    mô hình hay trả mã R-... từ trí nhớ và nói là đã gọi công cụ."""
+
+    async def awrap_model_call(self, request, handler):
+        if request.messages and isinstance(request.messages[-1], HumanMessage):   # chỉ lời gọi đầu của lượt
+            request = request.override(tool_choice="create_credit_request")
+        return await handler(request)
 
 
 @asynccontextmanager
@@ -144,12 +183,16 @@ async def login(req: LoginReq):
 
 
 # ------------------------------------------------------------------ agent
-def _model(session_id: str, user: str, trace_id: str | None):
+def _model(session_id: str, user: str, trace_id: str | None, span_id: str | None = None):
     extra: dict = {"metadata": {"session_id": session_id, "trace_user_id": user, "generation_name": "agent-llm",
-                                "tags": ["agent-api"], **({"trace_id": trace_id} if trace_id else {})}}
-    if LLM_MODEL.startswith("anthropic/") and os.environ.get("LLM_DISABLE_THINKING", "1") == "1":
+                                "tags": ["agent-api"], # nối vào trace agent-chat có sẵn; nếu dùng "trace_id", LiteLLM ghi đè tên/tag của trace
+                                **({"existing_trace_id": trace_id, "parent_observation_id": span_id} if trace_id else {})}}
+    if os.environ.get("LLM_DISABLE_THINKING", "1") == "1":
         # tắt suy luận ẩn: tiết kiệm token, tránh lỗi thiếu thinking-block khi hội thoại nhiều bước qua API kiểu OpenAI
-        extra["thinking"] = {"type": "disabled"}
+        if LLM_MODEL.startswith("anthropic/"):
+            extra["thinking"] = {"type": "disabled"}
+        elif LLM_MODEL.startswith("openrouter/anthropic/"):
+            extra["reasoning"] = {"enabled": False}      # tham số tương đương của OpenRouter
     return ChatOpenAI(model="llm", base_url=f"{LITELLM}/v1", api_key=AGENT_LLM_KEY, max_tokens=4096,
                       timeout=120, max_retries=2, extra_body=extra)
 
@@ -169,25 +212,27 @@ async def _run(claims: dict, thread_id: str, payload, user_message: str, resume:
     saver = app.state.saver
     config = {"configurable": {"thread_id": thread_key}, "recursion_limit": 30}
     before = await saver.aget_tuple(config)
-    n_before = len((before.checkpoint.get("channel_values", {}) or {}).get("messages", [])) if before else 0
+    history = list((before.checkpoint.get("channel_values", {}) or {}).get("messages", [])) if before else []
+    n_before = len(history)
 
     lf = app.state.langfuse
     span_cm = lf.start_as_current_span(name="agent-chat") if lf else None
     span = span_cm.__enter__() if span_cm else None
-    trace_id, traceparent = None, None
+    trace_id, span_id, traceparent = None, None, None
     try:
         if span is not None:
             span.update_trace(name="agent-chat", session_id=thread_key, user_id=sub,
                               input={"message": user_message, "resume": resume}, tags=[role])
-            trace_id = span.trace_id
+            trace_id, span_id = span.trace_id, span.id
             traceparent = f"00-{span.trace_id}-{span.id}-01"
         ctx = T.TurnCtx(sub=sub, role=role, jwt=claims["_jwt"], thread_key=thread_key,
                         user_message=user_message, traceparent=traceparent)
         defs = await T.tool_defs(role, claims["_jwt"])
         write_intent = bool(T.ACC_RE.search(user_message or "")) and bool(WRITE_INTENT.search(user_message or ""))
         tools = T.build_tools(ctx, defs, write_intent=write_intent, resume=resume)
-        agent = create_agent(model=_model(thread_key, sub, trace_id), tools=tools, system_prompt=SYSTEM_PROMPT,
-                             checkpointer=saver)
+        force = not resume and write_intent and T.allowed("create_credit_request", role) and is_resend(user_message, history)
+        agent = create_agent(model=_model(thread_key, sub, trace_id, span_id), tools=tools, system_prompt=SYSTEM_PROMPT,
+                             checkpointer=saver, middleware=[ForceResend()] if force else [])
         callbacks = []
         if lf is not None:
             from langfuse.langchain import CallbackHandler

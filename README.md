@@ -22,7 +22,8 @@ make stop      # dừng, giữ dữ liệu; `make clean-volumes` để về máy
 ```
 
 Đổi nhà cung cấp/model: chỉ sửa `LLM_MODEL` trong `.llm.env` theo cú pháp LiteLLM (`openrouter/...`, `openai/gpt-4o-mini`, ...) rồi
-`docker compose --env-file .env --env-file .llm.env up -d litellm agent-api`. `make up` chạy lại nhiều lần không hỏng (idempotent).
+`docker compose --env-file .env --env-file .llm.env up -d litellm agent-api research-agent`. Tiền tố model phải khớp với khóa: khóa OpenRouter đi với
+`LLM_MODEL=openrouter/anthropic/claude-haiku-5.5` (cấu hình đã chạy 10/10 ×3, ≈ $0.019 mỗi lần `make test`). `make up` chạy lại nhiều lần không hỏng (idempotent).
 
 ## Bảng cổng (chỉ bind 127.0.0.1)
 

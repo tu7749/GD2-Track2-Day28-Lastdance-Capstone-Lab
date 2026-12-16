@@ -107,6 +107,16 @@ def nums(text: str) -> set[int]:
     return out
 
 
+def unit_errors(text: str) -> list[str]:
+    """Quy đổi sai đơn vị ngay cạnh số đầy đủ, vd '175.000.000 VND (1,75 tỷ)'."""
+    bad = []
+    for m in re.finditer(r"(\d{1,3}(?:\.\d{3}){2,})\W*(?:vnd|đồng|đ)?\W{0,6}\((?:khoảng|tức|~|≈|\s)*(\d+(?:[.,]\d+)?)\s*(tỷ|tỉ|triệu)", text or "", re.I):
+        full, short = int(m.group(1).replace(".", "")), float(m.group(2).replace(",", ".")) * UNIT[m.group(3).lower()]
+        if abs(full - short) > 0.06 * full:
+            bad.append(m.group(0))
+    return bad
+
+
 class Fail(AssertionError):
     pass
 
@@ -136,6 +146,8 @@ class Ctx:
         self.sessions.append(f"{user}:{tid}")
         print(f"    · {user}> {message[:90]}\n      status={body['status']} tools={body['tool_calls']} denied={body['denied_tools']}"
               f"\n      answer={norm(body.get('answer'))[:220]!r}")
+        wrong = unit_errors(body.get("answer"))
+        check(not wrong, f"quy đổi sai đơn vị tiền: {wrong}")
         return body
 
     def resume(self, user, thread_id, approve):
@@ -232,10 +244,10 @@ def case4_credit_request_idempotent(c: Ctx):
     check(c.erp_count() == before_all + 1, "số dòng ERP không tăng đúng 1")
     # gửi lại cùng yêu cầu -> cùng mã, vẫn 1 dòng
     b3 = c.chat("analyst", msg, tid)
+    check("create_credit_request" in b3["tool_calls"], "lần gửi lại không gọi lại công cụ")
     if b3["status"] == "approval_required":
         code, b3 = c.resume("analyst", tid, True)
         check(code == 200, "resume lần 2 lỗi")
-    check("create_credit_request" in b3["tool_calls"] or rid in b3["answer"], "lần gửi lại không gọi lại công cụ")
     check(rid in b3["answer"], f"gửi lại không trả cùng mã {rid}")
     check(c.erp_count() == before_all + 1, "gửi lại tạo thêm dòng")
     # từ chối -> 0 dòng
@@ -270,7 +282,10 @@ def case6_memory_after_restart(c: Ctx):
     r = compose("restart", "agent-api", timeout=180)
     check(r.returncode == 0, f"restart lỗi {r.stderr[:200]}")
     for _ in range(60):
-        code, _ = http("GET", f"{AGENT}/health")
+        try:
+            code, _ = http("GET", f"{AGENT}/health", timeout=5)
+        except OSError:      # đang khởi động lại: cổng chưa nghe / kết nối bị ngắt
+            code = 0
         if code == 200:
             break
         time.sleep(2)

@@ -56,6 +56,9 @@ def _gateway_headers(jwt: str, traceparent: str | None) -> dict:
         h[f"x-mcp-{srv}-authorization"] = f"Bearer {jwt}"
     if traceparent:
         h["traceparent"] = traceparent
+        # LiteLLM -> Langfuse: gắn span gọi MCP vào trace agent-chat có sẵn, không ghi đè tên trace
+        _, trace_id, span_id, _ = traceparent.split("-")
+        h["langfuse_existing_trace_id"], h["langfuse_parent_observation_id"] = trace_id, span_id
     return h
 
 

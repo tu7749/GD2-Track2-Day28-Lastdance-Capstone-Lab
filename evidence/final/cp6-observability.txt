@@ -1,0 +1,11 @@
+# cp6-observability — 2026-12-16 23:09:25+0700
+[PASS] Prometheus targets up 10/10 :: [('agent-api', 'up'), ('litellm', 'up'), ('mcp-actions', 'up'), ('mcp-data', 'up'), ('mcp-knowledge', 'up'), ('pipeline', 'up'), ('prometheus', 'up'), ('qdrant', 'up'), ('research-agent', 'up'), ('sandbox-runner', 'up')]
+[PASS] SLO rule đã nạp :: ['AgentAvailabilityLow', 'AgentLatencyHigh', 'PipelineStalled', 'PipelineErrors', 'ScrapeDown', 'day28:agent_chats:rate1h', 'day28:agent_availability:ratio_1h', 'day28:agent_latency_p95:5m', 'day28:agent_chats:count5m', 'day28:litellm_latency_p95:5m', 'day28:pipeline_bronze_ok:15m']
+alert đang có: []
+[PASS] Grafana dashboard >= 12 panel :: 22 panel
+[PASS] panel có dữ liệu :: 21/22 có dữ liệu; trống: ['Vi phạm contract & quarantine']
+[PASS] Langfuse có trace agent-chat :: [('agent-chat', 'analyst:t-76b370fee9'), ('agent-chat', 'analyst:t-2485b868c9'), ('agent-chat', 'analyst:t-253b192d1d')]
+[PASS] trace có span tool :: [('GENERATION', 'agent-llm'), ('SPAN', 'agent-chat'), ('CHAIN', 'model'), ('CHAIN', 'LangGraph'), ('GENERATION', 'ChatOpenAI'), ('TOOL', 'get_document'), ('CHAIN', 'model'), ('CHAIN', 'tools'), ('GENERATION', 'ChatOpenAI'), ('GENERATION', 'litellm-call_mcp_tool'), ('GENERATION', 'agent-llm')]
+[PASS] Langfuse có trace từ LiteLLM :: ['agent-chat', 'litellm-acompletion', 'litellm-aembedding', 'litellm-call_mcp_tool', 'litellm-list_mcp_tools', 'research-agent']
+
+KẾT QUẢ: ĐẠT

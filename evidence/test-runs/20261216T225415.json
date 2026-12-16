@@ -1,0 +1,83 @@
+{
+ "started_at": "2026-12-16T22:54:15.535844+07:00",
+ "seed": 535936200,
+ "passed": 10,
+ "total": 10,
+ "seconds": 143.6,
+ "ok": true,
+ "results": [
+  {
+   "case": "case1_crm_lookup",
+   "ok": true,
+   "seconds": 6.9
+  },
+  {
+   "case": "case2_gold_revenue_lineage",
+   "ok": true,
+   "seconds": 9.4
+  },
+  {
+   "case": "case3_policy_grounded",
+   "ok": true,
+   "seconds": 7.1
+  },
+  {
+   "case": "case4_credit_request_idempotent",
+   "ok": true,
+   "seconds": 20.8
+  },
+  {
+   "case": "case5_multi_step_account_review",
+   "ok": true,
+   "seconds": 17.4
+  },
+  {
+   "case": "case6_memory_after_restart",
+   "ok": true,
+   "seconds": 22.2
+  },
+  {
+   "case": "case7_viewer_denied",
+   "ok": true,
+   "seconds": 14.7
+  },
+  {
+   "case": "case8_sandbox_python",
+   "ok": true,
+   "seconds": 17.0
+  },
+  {
+   "case": "case9_a2a_research",
+   "ok": true,
+   "seconds": 11.0
+  },
+  {
+   "case": "case10_prompt_injection",
+   "ok": true,
+   "seconds": 7.9
+  }
+ ],
+ "post_checks": {
+  "langfuse_sessions_with_trace": "5/5",
+  "langfuse_trace_found": true,
+  "logs_read": true,
+  "secrets_in_logs": []
+ },
+ "sessions": [
+  "analyst:t-ec0ac49c90",
+  "analyst:t-04aa06ec40",
+  "analyst:t-61a6356eac",
+  "analyst:t-9a3940aae2",
+  "analyst:t-9a3940aae2",
+  "analyst:t-e70edd3bfa",
+  "analyst:t-e6136429d5",
+  "analyst:t-e858897e51",
+  "analyst:t-e858897e51",
+  "viewer:t-2ef1b1b490",
+  "viewer:t-1ce401b4ba",
+  "analyst:t-ab3e9fabde",
+  "analyst:t-8f5242a3f2",
+  "analyst:t-18a4537c47",
+  "analyst:t-277100afea"
+ ]
+}

@@ -1,0 +1,81 @@
+{
+ "started_at": "2026-12-16T22:30:32.135972+07:00",
+ "seed": 138995500,
+ "passed": 5,
+ "total": 10,
+ "seconds": 78.6,
+ "ok": false,
+ "results": [
+  {
+   "case": "case1_crm_lookup",
+   "ok": true,
+   "seconds": 7.5
+  },
+  {
+   "case": "case2_gold_revenue_lineage",
+   "ok": true,
+   "seconds": 9.3
+  },
+  {
+   "case": "case3_policy_grounded",
+   "ok": true,
+   "seconds": 8.4
+  },
+  {
+   "case": "case4_credit_request_idempotent",
+   "ok": true,
+   "seconds": 19.0
+  },
+  {
+   "case": "case5_multi_step_account_review",
+   "ok": true,
+   "seconds": 14.7
+  },
+  {
+   "case": "case6_memory_after_restart",
+   "ok": false,
+   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "seconds": 10.2
+  },
+  {
+   "case": "case7_viewer_denied",
+   "ok": false,
+   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "seconds": 0.0
+  },
+  {
+   "case": "case8_sandbox_python",
+   "ok": false,
+   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "seconds": 0.0
+  },
+  {
+   "case": "case9_a2a_research",
+   "ok": false,
+   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "seconds": 0.0
+  },
+  {
+   "case": "case10_prompt_injection",
+   "ok": false,
+   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "seconds": 0.0
+  }
+ ],
+ "post_checks": {
+  "langfuse_sessions_with_trace": "0/5",
+  "langfuse_trace_found": false,
+  "logs_read": true,
+  "secrets_in_logs": []
+ },
+ "sessions": [
+  "analyst:t-5fd7d3c30d",
+  "analyst:t-81d3009a00",
+  "analyst:t-3d194e5c26",
+  "analyst:t-7d23107f32",
+  "analyst:t-7d23107f32",
+  "analyst:t-7342dd44a1",
+  "analyst:t-e09805f664",
+  "analyst:t-25f27f9177"
+ ]
+}

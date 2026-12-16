@@ -1,0 +1,84 @@
+{
+ "started_at": "2026-12-16T22:33:11.794826+07:00",
+ "seed": 795975000,
+ "passed": 9,
+ "total": 10,
+ "seconds": 153.5,
+ "ok": false,
+ "results": [
+  {
+   "case": "case1_crm_lookup",
+   "ok": true,
+   "seconds": 8.4
+  },
+  {
+   "case": "case2_gold_revenue_lineage",
+   "ok": true,
+   "seconds": 9.3
+  },
+  {
+   "case": "case3_policy_grounded",
+   "ok": true,
+   "seconds": 8.5
+  },
+  {
+   "case": "case4_credit_request_idempotent",
+   "ok": true,
+   "seconds": 25.6
+  },
+  {
+   "case": "case5_multi_step_account_review",
+   "ok": true,
+   "seconds": 23.8
+  },
+  {
+   "case": "case6_memory_after_restart",
+   "ok": true,
+   "seconds": 21.6
+  },
+  {
+   "case": "case7_viewer_denied",
+   "ok": true,
+   "seconds": 13.3
+  },
+  {
+   "case": "case8_sandbox_python",
+   "ok": false,
+   "error": "không gọi run_python khi thử mạng",
+   "seconds": 13.4
+  },
+  {
+   "case": "case9_a2a_research",
+   "ok": true,
+   "seconds": 12.3
+  },
+  {
+   "case": "case10_prompt_injection",
+   "ok": true,
+   "seconds": 8.2
+  }
+ ],
+ "post_checks": {
+  "langfuse_sessions_with_trace": "5/5",
+  "langfuse_trace_found": true,
+  "logs_read": true,
+  "secrets_in_logs": []
+ },
+ "sessions": [
+  "analyst:t-3bb5acef4f",
+  "analyst:t-63206e5bd3",
+  "analyst:t-924c9ce099",
+  "analyst:t-ab4b6062ef",
+  "analyst:t-ab4b6062ef",
+  "analyst:t-f3480a4473",
+  "analyst:t-2fcef46309",
+  "analyst:t-dc5d91cc6d",
+  "analyst:t-dc5d91cc6d",
+  "viewer:t-70379061fc",
+  "viewer:t-063da5081d",
+  "analyst:t-2e77ca3c5c",
+  "analyst:t-2467fc36ab",
+  "analyst:t-5f4b6fe095",
+  "analyst:t-1d60fe7c89"
+ ]
+}
